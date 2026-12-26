@@ -29,7 +29,7 @@ Requer Node.js 20 ou superior.
 - Leitura editorial e revisão activa.
 - Cópias de segurança JSON com validação e compatibilidade com o formato anterior.
 - Uma única estrutura local versionada em localStorage.
-- Limpeza delimitada de chaves, banco IndexedDB e caches legados de versões anteriores.
+- Limpeza delimitada de caches de entrega obsoletos e Service Workers do próprio Dictionary. Chaves de dados antigas e o IndexedDB anterior permanecem preservados até existir um importador verificado.
 - Interface ligada à preferência linguística central da SOUTHSTABR, com suporte de locale para inglês canadiano (`en-CA`), português do Brasil (`pt-BR`) e espanhol da Argentina (`es-AR`). O conteúdo lexical pode utilizar qualquer idioma. A cobertura de tradução de textos próprios do produto continua a ser ampliada e verificada por catálogo.
 
 ## Arquitectura
@@ -44,9 +44,9 @@ Se o bundle de produção não iniciar, o HTML informa explicitamente que a falh
 
 ## Armazenamento e privacidade
 
-O conteúdo é guardado numa única chave versionada (`personal-dictionary.library.v2`) no navegador e não é enviado para um servidor. Bibliotecas de instalações anteriores são migradas na primeira abertura, sem apagar entradas, dicionários ou preferências. A instalação começa vazia quando não há dados anteriores.
+O conteúdo é guardado numa única chave versionada (`personal-dictionary.library.v2`) no navegador e não é enviado para um servidor. O formato anterior `lexora.library.v2` é migrado para a chave canónica quando necessário. Fragmentos `knowledge.*.v1` e o IndexedDB anterior são preservados, mas ainda exigem um importador específico antes de poderem ser consolidados. A instalação começa vazia quando não há dados anteriores.
 
-A rotina de limpeza remove somente chaves antigas conhecidas, o banco IndexedDB legado do produto, caches do próprio Dictionary e Service Workers registados no caminho `/dictionary/`. Não utiliza `localStorage.clear()` nem apaga dados de outros sites.
+A rotina de limpeza remove apenas caches `dictionary-shell-*`, desregista Service Workers no escopo `/dictionary/` e remove a chave transitória de diagnóstico. Dados antigos em `knowledge.*.v1` e no IndexedDB `knowledge-personal-lexicon` não são apagados; ficam preservados até uma migração verificável. Não utiliza `localStorage.clear()`.
 
 ## Publicação
 
