@@ -71,5 +71,7 @@ describe('dictionary home and collection detail', () => {
     expect(html).not.toContain('FAVOURITES</span><strong>');
     expect(html).toContain('Your dictionaries');
     expect(html).toContain('Create your first dictionary');
+    expect(html).not.toContain('home-principle');
+    expect(html).not.toContain('Built for understanding, not just collecting.');
   });
 });
