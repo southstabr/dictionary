@@ -283,33 +283,6 @@ html { color-scheme: dark; }
   font-size: calc(12px * var(--reading-scale));
   line-height: 1.75;
 }
-.home-principle {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  margin-top: 30px;
-  padding: 19px 0 0;
-  border-top: 1px solid var(--line-soft);
-}
-.home-principle__mark {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--ink-soft);
-}
-.home-principle strong { font-size: calc(12px * var(--reading-scale)); font-weight: 650; }
-.home-principle p {
-  max-width: 650px;
-  margin: 5px 0 0;
-  color: var(--muted);
-  font-size: calc(11px * var(--reading-scale));
-  line-height: 1.65;
-}
-
 /* Collection cards become quiet, editorial surfaces. */
 .hero-panel {
   border-color: var(--line);
