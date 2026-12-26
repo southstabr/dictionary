@@ -19,7 +19,7 @@ Personal Dictionary separa conteúdo lexical, persistência, coordenação de in
 - src/domain: modelos, validação e regras lexicais puras.
 - src/data/ports: contratos de armazenamento.
 - src/data/adapters: adaptador único de localStorage.
-- src/data: repositório, factory, formato local versionado, limpeza de resíduos antigos e cópias de segurança.
+- src/data: repositório, factory, formato local versionado, limpeza de caches de entrega obsoletos e cópias de segurança.
 - src/app/core: estado, contratos e registos.
 - src/app/controllers: operações e fluxos de utilizador.
 - src/app/actions: despacho de acções declarativas.
@@ -39,13 +39,13 @@ bootstrap/main.ts instancia DictionaryApp e injecta DictionaryStore através de 
 
 ## Persistência
 
-O repositório utiliza uma única chave versionada no localStorage: `personal-dictionary.library.v2`. Na primeira abertura, as bibliotecas existentes são migradas para a chave actual antes da remoção da origem. Entradas, colecções e preferências são gravadas no mesmo envelope JSON, reduzindo estados parcialmente escritos. A aplicação não cria dados de demonstração no primeiro arranque.
+O repositório utiliza uma única chave versionada no localStorage: `personal-dictionary.library.v2`. A chave `lexora.library.v2` é migrada para a chave canónica depois de leitura válida. Fragmentos antigos `knowledge.*.v1` e o IndexedDB `knowledge-personal-lexicon` são preservados, pois ainda não existe um importador confirmado para eles. Entradas, colecções e preferências são gravadas no mesmo envelope JSON, reduzindo estados parcialmente escritos. A aplicação não cria dados de demonstração no primeiro arranque.
 
 Se o navegador recusar o armazenamento local, a falha é apresentada directamente. Não existe fallback silencioso para IndexedDB ou memória temporária.
 
 ## Limpeza de legado
 
-A rotina de migração remove somente chaves antigas conhecidas do produto, solicita a remoção do banco IndexedDB legado `knowledge-personal-lexicon`, elimina caches `dictionary-shell-*` e anula Service Workers com escopo do projecto. Essa limpeza é não bloqueante e nunca utiliza `localStorage.clear()`.
+A limpeza remove apenas caches `dictionary-shell-*`, desregista Service Workers do escopo `/dictionary/` e elimina a chave transitória de diagnóstico. Não apaga chaves de conteúdo `knowledge.*.v1` nem o IndexedDB `knowledge-personal-lexicon`; esses dados ficam preservados até existir uma migração testada.
 
 ## Publicação
 
