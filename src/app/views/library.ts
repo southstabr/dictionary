@@ -49,7 +49,6 @@ function renderDictionaryList(collections: Collection[], entries: Entry[], writi
       '<button class="button button--accent" data-action="create-collection">' + icon('plus', 17) + ' New dictionary</button></div>' +
       (collections.length ? '<div class="collections-grid">' + cards + '</div>' : emptyState) +
     '</section>' +
-    '<section class="home-principle"><span class="home-principle__mark">' + icon('check-circle', 21) + '</span><div><strong>Built for understanding, not just collecting.</strong><p>A good lexical record keeps each meaning precise, uses natural examples, and treats related words with the nuance they deserve.</p></div></section>' +
   '</section>';
 }
 
