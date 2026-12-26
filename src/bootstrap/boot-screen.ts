@@ -2,11 +2,11 @@ import type { AppStartupStage } from '../app/core/runtime-contract';
 import type { BootCheckStatus } from './boot-checks';
 
 type BootPhase = 'modules' | AppStartupStage;
-const PHASE_MESSAGES: Record<BootPhase, string[]> = {
-  modules: ['Preparing your lexical library…', 'Checking essential components…', 'Checking communication between modules…'],
-  storage: ['Opening your local library…', 'Loading your preferences…', 'Preparing your workspace…'],
-  library: ['Organizing your dictionaries…', 'Preparing entries…', 'Checking the lexical structure…'],
-  interface: ['Finishing the interface…', 'Adjusting the reading experience…', 'Almost ready…'],
+const PHASE_MESSAGES: Record<BootPhase, string> = {
+  modules: 'Checking the application…',
+  storage: 'Opening local storage…',
+  library: 'Loading your dictionaries…',
+  interface: 'Preparing the interface…',
 };
 
 const CHECK_COUNT = 5;
@@ -15,11 +15,9 @@ const MINIMUM_VISIBLE_MS = 720;
 const EXIT_ANIMATION_MS = 760;
 
 export class BootScreen {
-  private phaseTimer?: number;
   private revealTimer?: number;
   private exitTimer?: number;
   private phase: BootPhase = 'modules';
-  private messageIndex = 0;
   private lastCompletedFile = 'No module has been confirmed yet.';
 
   constructor(private readonly root: HTMLElement) {}
@@ -39,15 +37,8 @@ export class BootScreen {
 
   setPhase(phase: BootPhase): void {
     this.phase = phase;
-    this.messageIndex = 0;
     this.showCurrentMessage();
     this.updateProgress();
-
-    if (this.phaseTimer) window.clearInterval(this.phaseTimer);
-    this.phaseTimer = window.setInterval(() => {
-      this.messageIndex = (this.messageIndex + 1) % PHASE_MESSAGES[this.phase].length;
-      this.showCurrentMessage();
-    }, 3000);
   }
 
   markCheck(id: string, status: BootCheckStatus, error?: string): void {
@@ -169,7 +160,7 @@ export class BootScreen {
     if (!message) return;
 
     message.classList.remove('is-visible');
-    message.textContent = PHASE_MESSAGES[this.phase][this.messageIndex];
+    message.textContent = PHASE_MESSAGES[this.phase];
     requestAnimationFrame(() => message.classList.add('is-visible'));
   }
 
@@ -186,9 +177,7 @@ export class BootScreen {
   }
 
   private stop(): void {
-    if (this.phaseTimer) window.clearInterval(this.phaseTimer);
     if (this.revealTimer) window.clearTimeout(this.revealTimer);
-    this.phaseTimer = undefined;
     this.revealTimer = undefined;
   }
 }
