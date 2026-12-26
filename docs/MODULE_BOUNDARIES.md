@@ -31,7 +31,7 @@ A interface depende de DictionaryStore, não de DictionaryRepository ou localSto
 
 Não há selecção automática entre IndexedDB, localStorage e memória; a instalação tem um único caminho de persistência. Não são inseridos dados de demonstração no primeiro arranque. Uma falha do armazenamento é apresentada explicitamente.
 
-A limpeza legada remove apenas chaves antigas conhecidas, o banco IndexedDB antigo do Personal Dictionary, caches `dictionary-shell-*` e Service Workers do escopo `/dictionary/`. Nunca usa `localStorage.clear()`.
+A limpeza remove apenas caches `dictionary-shell-*`, Service Workers no escopo `/dictionary/` e a chave transitória de diagnóstico. Fragmentos de conteúdo `knowledge.*.v1` e o IndexedDB `knowledge-personal-lexicon` permanecem preservados até existir um importador validado. Nunca usa `localStorage.clear()`.
 
 ## Arranque e diagnóstico
 
