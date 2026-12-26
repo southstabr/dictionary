@@ -1,71 +1,41 @@
-const LEGACY_LOCAL_KEYS = [
-  'knowledge.entries.v1',
-  'knowledge.collections.v1',
-  'knowledge.settings.v1',
-  '__dictionary_storage_probe__',
-] as const;
-
-const LEGACY_DATABASE = 'knowledge-personal-lexicon';
+const LEGACY_PROBE_KEY = '__dictionary_storage_probe__';
 
 export interface StorageCleanupReport {
-  removedLocalKeys: number;
+  legacyLocalKeysPreserved: number;
   serviceWorkersRemoved: number;
   cachesRemoved: number;
-  legacyDatabaseRemovalRequested: boolean;
-}
-
-function requestLegacyDatabaseRemoval(): Promise<boolean> {
-  if (!('indexedDB' in globalThis)) return Promise.resolve(false);
-
-  return new Promise((resolve) => {
-    let settled = false;
-    const finish = (value: boolean) => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timer);
-      resolve(value);
-    };
-
-    const timer = window.setTimeout(() => finish(false), 700);
-    try {
-      const request = indexedDB.deleteDatabase(LEGACY_DATABASE);
-      request.onsuccess = () => finish(true);
-      request.onerror = () => finish(false);
-      request.onblocked = () => finish(false);
-    } catch {
-      finish(false);
-    }
-  });
+  legacyDatabaseDeletionSkipped: true;
 }
 
 /**
- * Removes only legacy application state. It never calls localStorage.clear()
- * and never touches unrelated applications on the same origin.
+ * Clears only known obsolete delivery caches and service workers.
+ *
+ * Older localStorage fragments and the former IndexedDB database may contain
+ * user-created words, dictionaries, or preferences. They are deliberately
+ * preserved until a dedicated importer can read, validate, and migrate them.
  */
 export async function cleanLegacyStorage(): Promise<StorageCleanupReport> {
-  let removedLocalKeys = 0;
+  let legacyLocalKeysPreserved = 0;
   let serviceWorkersRemoved = 0;
   let cachesRemoved = 0;
 
   try {
-    for (const key of LEGACY_LOCAL_KEYS) {
-      if (localStorage.getItem(key) !== null) {
-        localStorage.removeItem(key);
-        removedLocalKeys += 1;
-      }
+    localStorage.removeItem(LEGACY_PROBE_KEY);
+    for (const key of ['knowledge.entries.v1', 'knowledge.collections.v1', 'knowledge.settings.v1']) {
+      if (localStorage.getItem(key) !== null) legacyLocalKeysPreserved += 1;
     }
   } catch {
-    // The primary adapter will report whether storage is actually usable.
+    // Storage diagnostics and migration must not block the current library.
   }
 
   if ('caches' in window) {
     try {
       const keys = await caches.keys();
-      const legacy = keys.filter((key) => key.startsWith('dictionary-shell-'));
-      const removed = await Promise.all(legacy.map((key) => caches.delete(key)));
+      const obsolete = keys.filter((key) => key.startsWith('dictionary-shell-'));
+      const removed = await Promise.all(obsolete.map((key) => caches.delete(key)));
       cachesRemoved = removed.filter(Boolean).length;
     } catch {
-      // Cache cleanup is best-effort and is not allowed to block the library.
+      // Delivery-cache cleanup is best-effort.
     }
   }
 
@@ -78,11 +48,14 @@ export async function cleanLegacyStorage(): Promise<StorageCleanupReport> {
       const removed = await Promise.all(scoped.map((registration) => registration.unregister()));
       serviceWorkersRemoved = removed.filter(Boolean).length;
     } catch {
-      // Service-worker cleanup is best-effort.
+      // An obsolete service worker must not block the current library.
     }
   }
 
-  const legacyDatabaseRemovalRequested = await requestLegacyDatabaseRemoval();
-
-  return { removedLocalKeys, serviceWorkersRemoved, cachesRemoved, legacyDatabaseRemovalRequested };
+  return {
+    legacyLocalKeysPreserved,
+    serviceWorkersRemoved,
+    cachesRemoved,
+    legacyDatabaseDeletionSkipped: true,
+  };
 }
