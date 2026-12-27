@@ -4,11 +4,40 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#11100f" />
+<script>
+(() => {
+  const root = document.documentElement;
+  const parts = location.pathname.split("/").filter(Boolean);
+  if (parts.at(-1)?.toLowerCase() === "index.html") parts.pop();
+  const path = parts.length ? "/" + parts.join("/") : "/";
+  let saved = null;
+  try {
+    const value = localStorage.getItem("southstar.theme.preference.v1");
+    if (value === "light" || value === "dark") saved = value;
+  } catch {}
+  const theme = saved || "light";
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.content = theme === "dark" ? "#09130f" : "#f1f2ee";
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+  if (schemeMeta) schemeMeta.content = theme;
+  if (path === "/dashboard" && !saved) {
+    root.dataset.themePending = "true";
+    window.__southstarThemeBootstrapTimer = window.setTimeout(() => {
+      if (root.hasAttribute("data-theme-pending")) {
+        root.removeAttribute("data-theme-pending");
+        delete window.__southstarThemeBootstrapTimer;
+      }
+    }, 2700);
+  }
+})();
+</script>
     <meta name="description" content="Personal Dictionary" />
     <meta name="application-name" content="Personal Dictionary" />
     <meta name="color-scheme" content="dark" />
-    <link rel="stylesheet" href="https://southstabr.github.io/assets/css/global-compatibility.css?v=southstar-language-transition-v5" />
-    <script type="module" src="https://southstabr.github.io/assets/js/global-compatibility.js?v=southstar-language-transition-v5"></script>
+    <link rel="stylesheet" href="https://southstabr.github.io/assets/css/global-compatibility.css?v=southstar-theme-first-paint-v1" />
+    <script type="module" src="https://southstabr.github.io/assets/js/global-compatibility.js?v=southstar-dashboard-preferences-v2"></script>
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <title>Personal Dictionary</title>
