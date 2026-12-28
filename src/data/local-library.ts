@@ -63,19 +63,25 @@ export function readLocalLibrary(): LocalLibraryState {
   };
 }
 
-export function writeLocalLibrary(state: LocalLibraryState): void {
+export function writeLocalLibrary(
+  state: LocalLibraryState,
+  options: { omitInterfaceLanguage?: boolean; omitTheme?: boolean } = {},
+): void {
   try {
+    const settings: Record<string, unknown> = {
+      ...state.settings,
+      partOfSpeechOptions: normalisePartOfSpeechOptions(state.settings.partOfSpeechOptions),
+    };
+    if (options.omitInterfaceLanguage) delete settings.interfaceLanguage;
+    else settings.interfaceLanguage = normaliseInterfaceLanguage(state.settings.interfaceLanguage);
+    if (options.omitTheme) delete settings.theme;
     localStorage.setItem(LOCAL_LIBRARY_KEY, JSON.stringify({
       ...state,
       collections: state.collections.map((collection) => ({
         ...collection,
         format: collection.format === 'monograph' ? 'monograph' : 'compendium',
       })),
-      settings: {
-        ...state.settings,
-        interfaceLanguage: normaliseInterfaceLanguage(state.settings.interfaceLanguage),
-        partOfSpeechOptions: normalisePartOfSpeechOptions(state.settings.partOfSpeechOptions),
-      },
+      settings,
     }));
   } catch {
     throw new Error('Your browser could not save the local library. Check available storage and site permissions.');
