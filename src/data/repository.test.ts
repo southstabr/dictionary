@@ -41,13 +41,13 @@ describe('Dictionary single-store persistence', () => {
       collections: [],
       settings: { ...DEFAULT_APP_SETTINGS, interfaceLanguage: 'es-AR', theme: 'light', fontScale: 1.12, seeded: true },
     }));
-    let shared = null as { language?: string; theme?: string; languageSource?: string; themeSource?: string } | null;
+    let shared = null as { language: 'pt-BR' | 'es-AR' | 'en-CA' | null; theme: 'light' | 'dark' | null; languageSource?: string; themeSource?: string } | null;
     let notifications = 0;
     vi.stubGlobal('localStorage', storage);
     vi.stubGlobal('window', {
       SouthstarPreferences: {
         read: () => shared,
-        write: (patch: typeof shared) => { shared = { ...shared, ...patch }; return true; },
+        write: (patch: Partial<NonNullable<typeof shared>>) => { shared = { language: null, theme: null, ...shared, ...patch }; return true; },
         notify: () => { notifications += 1; return true; },
       },
     });
