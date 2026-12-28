@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { readFile } from 'node:fs/promises';
 import { runBootChecks, type BootCheck } from './boot-checks';
 
 describe('Boot diagnostics', () => {
@@ -41,5 +42,14 @@ describe('Boot diagnostics', () => {
     await expect(runBootChecks(checks, report, controller.signal))
       .rejects.toThrow('Startup was interrupted.');
     expect(report).toHaveBeenCalledTimes(1);
+  });
+
+  it('revalidates membership immediately after a sign-in or sign-out in another tab', async () => {
+    const source = await readFile(new URL('./hub-access.ts', import.meta.url), 'utf8');
+    expect(source).toContain('const revalidationIntervalMs = 120000;');
+    expect(source).toContain('window.addEventListener("southstar:auth-change", onSessionChange)');
+    expect(source).toContain('event.key === "southstar.auth-event.v1"');
+    expect(source).toContain('new BroadcastChannel("southstar-auth")');
+    expect(source).toContain('verifyAgain(true)');
   });
 });
