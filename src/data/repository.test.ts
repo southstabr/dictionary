@@ -33,6 +33,44 @@ describe('Dictionary single-store persistence', () => {
     expect(await store.getSettings()).toEqual({ ...DEFAULT_APP_SETTINGS, seeded: true });
   });
 
+  it('moves only interface language and theme to shared cookies while keeping the library local', async () => {
+    const storage = createStorageMock();
+    storage.setItem(LOCAL_LIBRARY_KEY, JSON.stringify({
+      version: 2,
+      entries: [{ id: 'local-entry', term: 'steadfast' }],
+      collections: [],
+      settings: { ...DEFAULT_APP_SETTINGS, interfaceLanguage: 'es-AR', theme: 'light', fontScale: 1.12, seeded: true },
+    }));
+    let shared = null as { language?: string; theme?: string; languageSource?: string; themeSource?: string } | null;
+    let notifications = 0;
+    vi.stubGlobal('localStorage', storage);
+    vi.stubGlobal('window', {
+      SouthstarPreferences: {
+        read: () => shared,
+        write: (patch: typeof shared) => { shared = { ...shared, ...patch }; return true; },
+        notify: () => { notifications += 1; return true; },
+      },
+    });
+    const store = new DictionaryRepository(new LocalStorageAdapter());
+    await store.init();
+
+    const settings = await store.getSettings();
+    const persisted = JSON.parse(storage.getItem(LOCAL_LIBRARY_KEY) ?? '{}');
+    expect(settings.interfaceLanguage).toBe('es-AR');
+    expect(settings.theme).toBe('light');
+    expect(settings.fontScale).toBe(1.12);
+    expect(shared?.language).toBe('es-AR');
+    expect(shared?.theme).toBe('light');
+    expect(persisted.entries).toEqual([{ id: 'local-entry', term: 'steadfast' }]);
+    expect(persisted.settings).not.toHaveProperty('interfaceLanguage');
+    expect(persisted.settings).not.toHaveProperty('theme');
+
+    await store.saveSettings({ ...settings, theme: 'dark' });
+    expect((await store.getSettings()).theme).toBe('dark');
+    expect(JSON.parse(storage.getItem(LOCAL_LIBRARY_KEY) ?? '{}').settings).not.toHaveProperty('theme');
+    expect(notifications).toBeGreaterThan(0);
+  });
+
   it('normalises the removed Maximum size and adds the small-text default to older local data', async () => {
     const storage = createStorageMock();
     storage.setItem(LOCAL_LIBRARY_KEY, JSON.stringify({
