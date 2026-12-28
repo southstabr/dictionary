@@ -9,11 +9,6 @@ interface SharedPreferenceBridge {
   write: (patch: Partial<SharedInterfacePreferences>) => boolean;
   notify: () => boolean;
 }
-interface SharedHubClientError extends Error {
-  status?: number;
-  code?: string;
-  data?: Record<string, unknown>;
-}
 interface SharedHubClient {
   request: (path: string, options?: RequestInit) => Promise<Record<string, unknown>>;
   clearIdentitySnapshot?: () => void;
