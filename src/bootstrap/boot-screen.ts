@@ -42,6 +42,10 @@ export class BootScreen {
   }
 
   markCheck(id: string, status: BootCheckStatus, error?: string): void {
+    const language = Reflect.get(globalThis, 'SouthstarLanguage') as
+      | { translate?: (value: string) => string }
+      | undefined;
+    const translate = (value: string): string => language?.translate?.(value) ?? value;
     const item = this.root.querySelector<HTMLElement>('[data-boot-check="' + id + '"]');
     if (!item) return;
 
@@ -51,9 +55,9 @@ export class BootScreen {
 
     if (status === 'passed') {
       this.lastCompletedFile = item.dataset.file ?? id;
-      item.setAttribute('aria-label', (item.dataset.label ?? id) + ': verified');
+      item.setAttribute('aria-label', translate(item.dataset.label ?? id) + ': ' + translate('verified'));
     } else if (status === 'failed') {
-      item.setAttribute('aria-label', (item.dataset.label ?? id) + ': failed. ' + (error ?? ''));
+      item.setAttribute('aria-label', translate(item.dataset.label ?? id) + ': ' + translate('failed.') + ' ' + (error ? translate(error) : ''));
     }
 
     this.updateProgress();

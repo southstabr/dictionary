@@ -4,6 +4,14 @@ import { escapeHtml } from '../../domain/format';
 import { getDictionaryWordCount } from '../../domain/dictionary-format';
 import { paginateRelations, RELATION_PAGE_SIZE, sortRelations } from '../../domain/relation-pages';
 import { icon } from '../components/icons';
+
+function translateUi(value: string): string {
+  const runtime = Reflect.get(globalThis, 'SouthstarLanguage') as
+    | { translate?: (source: string) => string }
+    | undefined;
+  return runtime?.translate?.(value) ?? value;
+}
+
 import { renderEditor } from '../components/editor';
 import { renderCustomSelect } from '../components/custom-select';
 
@@ -263,8 +271,12 @@ export function renderModal(modal: AppModal, state: AppState): string {
     return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-dictionary-title" data-stop-close>' +
       '<span class="eyebrow">DICTIONARY MANAGEMENT</span><h2 id="delete-dictionary-title">Delete this dictionary?</h2>' +
       '<p><bdi dir="auto">' + escapeHtml(collection.name) + '</bdi> and its organisation will be removed. ' +
-      (uniqueCount ? uniqueCount + ' ' + (uniqueCount === 1 ? 'word belongs' : 'words belong') + ' only to this dictionary and will also be deleted. ' : '') +
-      (sharedCount ? sharedCount + ' shared ' + (sharedCount === 1 ? 'word will remain' : 'words will remain') + ' in your other dictionaries. ' : '') +
+      (uniqueCount ? translateUi(uniqueCount === 1
+        ? '{count} word belongs only to this dictionary and will also be deleted.'
+        : '{count} words belong only to this dictionary and will also be deleted.').replace('{count}', String(uniqueCount)) + ' ' : '') +
+      (sharedCount ? translateUi(sharedCount === 1
+        ? '{count} shared word will remain in your other dictionaries.'
+        : '{count} shared words will remain in your other dictionaries.').replace('{count}', String(sharedCount)) + ' ' : '') +
       'This action cannot be undone without a backup.</p>' +
       '<div><button class="button button--quiet" data-action="close-modal">Keep dictionary</button>' +
       '<button class="button button--danger" data-action="confirm-delete-collection" data-id="' + escapeHtml(collection.id) + '">' + icon('trash', 17) + ' Delete dictionary</button></div>' +
@@ -276,8 +288,11 @@ export function renderModal(modal: AppModal, state: AppState): string {
       escapeHtml(modal.entryId) + '">' + icon('trash', 17) + ' Delete</button></div></section></div>';
   }
 
-  return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" data-stop-close><span class="eyebrow">BACKUP IMPORT</span><h2>Replace your library?</h2><p>The file ' +
-    escapeHtml(modal.filename) + ' contains ' + modal.payload.entries.length + ' entries and ' + modal.payload.collections.length +
-    ' dictionaries. Your current data will be replaced.</p><div><button class="button button--quiet" data-action="close-modal">Cancel</button><button class="button button--accent" data-action="confirm-import">' +
+  const importSummary = translateUi('The file {filename} contains {entries} entries and {dictionaries} dictionaries. Your current data will be replaced.')
+    .replace('{filename}', escapeHtml(modal.filename))
+    .replace('{entries}', String(modal.payload.entries.length))
+    .replace('{dictionaries}', String(modal.payload.collections.length));
+  return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" data-stop-close><span class="eyebrow">BACKUP IMPORT</span><h2>Replace your library?</h2><p>' +
+    importSummary + '</p><div><button class="button button--quiet" data-action="close-modal">Cancel</button><button class="button button--accent" data-action="confirm-import">' +
     icon('upload', 17) + ' Import and replace</button></div></section></div>';
 }
