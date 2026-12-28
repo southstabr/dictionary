@@ -44,7 +44,7 @@ Se o bundle de produção não iniciar, o HTML informa explicitamente que a falh
 
 ## Armazenamento e privacidade
 
-O conteúdo é guardado numa única chave versionada (`personal-dictionary.library.v2`) no navegador e não é enviado para um servidor. O formato anterior `lexora.library.v2` é migrado para a chave canónica quando necessário. Fragmentos `knowledge.*.v1` e o IndexedDB anterior são preservados, mas ainda exigem um importador específico antes de poderem ser consolidados. A instalação começa vazia quando não há dados anteriores.
+O conteúdo é guardado numa única chave versionada (`personal-dictionary.library.v2`) no navegador e não é enviado para um servidor. Formatos locais anteriores são lidos e migrados apenas depois de uma leitura válida. Fragmentos antigos e o IndexedDB anterior são preservados até existir um importador específico e verificável. A instalação começa vazia quando não há dados anteriores. O utilizador pode exportar uma cópia JSON e importá-la manualmente noutro navegador.
 
 A rotina de limpeza remove apenas caches `dictionary-shell-*`, desregista Service Workers no escopo `/dictionary/` e remove a chave transitória de diagnóstico. Dados antigos em `knowledge.*.v1` e no IndexedDB `knowledge-personal-lexicon` não são apagados; ficam preservados até uma migração verificável. Não utiliza `localStorage.clear()`.
 
