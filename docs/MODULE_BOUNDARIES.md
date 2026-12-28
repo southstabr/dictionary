@@ -27,7 +27,7 @@ A prática e os ajustes são extensões separáveis. O núcleo mantém bibliotec
 
 ## Persistência
 
-A interface depende de DictionaryStore, não de DictionaryRepository ou localStorage. O adaptador guarda toda a biblioteca numa única chave JSON versionada: `personal-dictionary.library.v2`, preservada como identificador legado para compatibilidade. Entradas, colecções e preferências são gravadas no mesmo envelope.
+A interface depende de DictionaryStore, não de DictionaryRepository ou localStorage. O adaptador guarda toda a biblioteca numa única chave JSON versionada: `personal-dictionary.library.v2`, preservada como identificador legado para compatibilidade. Entradas, colecções e preferências próprias do dicionário são gravadas no mesmo envelope; idioma e tema da interface são partilhados pelo cookie global da SOUTHSTABR.
 
 Não há selecção automática entre IndexedDB, localStorage e memória; a instalação tem um único caminho de persistência. Não são inseridos dados de demonstração no primeiro arranque. Uma falha do armazenamento é apresentada explicitamente.
 
