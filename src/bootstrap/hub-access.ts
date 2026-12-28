@@ -1,4 +1,3 @@
-const HUB_API_URL = "https://br-wild-sun-bmuy3nn2-hubapi.compute.c-18.us-east-1.aws.neon.tech";
 const HUB_SITE_ORIGIN = "https://southstabr.github.io";
 const PRODUCT_CODE = "DICTIONARY";
 let gateVisible = false;
@@ -103,32 +102,30 @@ function safeHubDestination(rawUrl: string | undefined, fallbackPath: "/account/
 }
 
 async function requestHubDecision(): Promise<HubAccessDecision> {
-  const headers = new Headers({ "Content-Type": "application/json" });
-
-  const response = await fetch(HUB_API_URL + "/access/check", {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ systemCode: PRODUCT_CODE }),
-    mode: "cors",
-    cache: "no-store",
-    credentials: "include",
-  });
-
-  let data: HubAccessDecision = { authorized: false };
+  const request = window.SouthstarHubAPI?.request;
+  if (typeof request !== "function") {
+    throw new HubAccessRequestError("The shared SOUTHSTAR HUB client is unavailable.");
+  }
   try {
-    data = (await response.json()) as HubAccessDecision;
-  } catch {
-    throw new HubAccessRequestError("The HUB returned an unreadable access decision.");
+    return await request("/access/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ systemCode: PRODUCT_CODE }),
+    }) as unknown as HubAccessDecision;
+  } catch (error) {
+    const failure = error as { status?: number; data?: Record<string, unknown> };
+    if (failure.status === 401 || failure.status === 403) {
+      const denied = failure.data as unknown as HubAccessDecision | undefined;
+      if (denied && typeof denied.authorized === "boolean") return denied;
+      return {
+        authorized: false,
+        reason: failure.status === 401 ? "login_required" : "payment_required",
+      };
+    }
+    throw new HubAccessRequestError(
+      error instanceof Error ? error.message : "The HUB could not complete the access check.",
+    );
   }
-
-  if (response.status === 401 || response.status === 403) return data;
-  if (!response.ok) {
-    throw new HubAccessRequestError("The HUB could not complete the access check.");
-  }
-  if (data.authorized !== true) {
-    throw new HubAccessRequestError("The HUB did not grant permission to open Personal Dictionary.");
-  }
-  return data;
 }
 
 function denyAndRedirect(root: HTMLElement, decision: HubAccessDecision): void {
