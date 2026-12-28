@@ -40,7 +40,7 @@ export class FeatureRegistry {
     try {
       return feature.render(context);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro inesperado nesta área.';
+      const message = error instanceof Error ? error.message : 'An unexpected error occurred in this area.';
       const safeMessage = message.replace(/[&<>"']/g, '');
       return '<section class="page-view"><div class="feature-error" role="alert"><span class="eyebrow">ÁREA INDISPONÍVEL</span><h1>' +
         feature.title + '</h1><p>' + safeMessage +

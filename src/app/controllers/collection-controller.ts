@@ -90,9 +90,15 @@ export class CollectionController {
       state.selectedId = undefined;
       if (returnToSettings) this.runtime.render();
       else this.runtime.navigate('library');
+      const language = Reflect.get(globalThis, 'SouthstarLanguage') as
+        | { translate?: (value: string) => string }
+        | undefined;
+      const translate = (value: string): string => language?.translate?.(value) ?? value;
       this.runtime.notify(
-        'Dictionary deleted. ' + exclusiveIds.size + ' exclusive ' +
-        (exclusiveIds.size === 1 ? 'entry was' : 'entries were') + ' also removed; shared entries were kept.',
+        translate('Dictionary deleted.') + ' ' + exclusiveIds.size + ' ' +
+        translate(exclusiveIds.size === 1
+          ? 'exclusive entry was also removed; shared entries were kept.'
+          : 'exclusive entries were also removed; shared entries were kept.'),
       );
     } catch (error) {
       this.runtime.notify(error instanceof Error ? error.message : 'Could not delete this dictionary.', 'error');
