@@ -193,11 +193,15 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
   }
 
   let busy = false;
+  let lastVerifiedAt = Date.now();
+  const revalidationIntervalMs = 120000;
   const verifyAgain = async (): Promise<void> => {
-    if (busy || gateVisible || document.visibilityState === "hidden") return;
+    if (busy || gateVisible || document.visibilityState === "hidden" ||
+        Date.now() - lastVerifiedAt < revalidationIntervalMs) return;
     busy = true;
     try {
       const nextDecision = await requestHubDecision();
+      lastVerifiedAt = Date.now();
       if (nextDecision.authorized !== true) denyAndRedirect(root, nextDecision);
     } catch {
       showVerificationFailure(root);
@@ -206,7 +210,7 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
     }
   };
 
-  window.setInterval(verifyAgain, 60000);
+  window.setInterval(verifyAgain, revalidationIntervalMs);
   window.addEventListener("focus", verifyAgain);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void verifyAgain();
