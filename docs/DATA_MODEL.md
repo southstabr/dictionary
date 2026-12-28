@@ -31,7 +31,7 @@ A interface da aplicação é fixada em inglês canadiano (`en-CA`). O idioma de
 
 ## Persistência local
 
-Toda a biblioteca é guardada num único envelope JSON versionado na chave `personal-dictionary.library.v2` do localStorage. Na primeira abertura após a actualização, os dados existentes são migrados da chave anterior para esta chave; a origem só é removida depois de a nova cópia ser gravada com sucesso. O envelope contém entradas, colecções e preferências. Uma escrita substitui o envelope completo, evitando que entradas, colecções e preferências fiquem em versões diferentes.
+Toda a biblioteca continua guardada num único envelope JSON versionado na chave `personal-dictionary.library.v2` do localStorage. Na primeira abertura após a actualização, os dados existentes são migrados da chave anterior para esta chave; a origem só é removida depois de a nova cópia ser gravada com sucesso. Entradas, colecções e preferências específicas do dicionário permanecem locais. O idioma da interface e o tema global são migrados para o cookie partilhado `southstar.preferences.v1` e deixam de ser duplicados no envelope quando esse cookie está disponível. Uma escrita substitui o envelope completo, evitando que entradas, colecções e preferências específicas do dicionário fiquem em versões diferentes.
 
 A instalação começa com arrays vazios quando não existe uma biblioteca anterior. Não existe semeadura de dados demonstrativos. A limpeza de migração remove apenas chaves e estruturas antigas conhecidas do próprio produto.
 
