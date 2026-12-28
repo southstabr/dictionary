@@ -195,9 +195,9 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
   let busy = false;
   let lastVerifiedAt = Date.now();
   const revalidationIntervalMs = 120000;
-  const verifyAgain = async (): Promise<void> => {
+  const verifyAgain = async (force = false): Promise<void> => {
     if (busy || gateVisible || document.visibilityState === "hidden" ||
-        Date.now() - lastVerifiedAt < revalidationIntervalMs) return;
+        (!force && Date.now() - lastVerifiedAt < revalidationIntervalMs)) return;
     busy = true;
     try {
       const nextDecision = await requestHubDecision();
@@ -209,9 +209,24 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
       busy = false;
     }
   };
+  const onSessionChange = (): void => { void verifyAgain(true); };
 
-  window.setInterval(verifyAgain, revalidationIntervalMs);
-  window.addEventListener("focus", verifyAgain);
+  window.setInterval(() => { void verifyAgain(); }, revalidationIntervalMs);
+  window.addEventListener("focus", () => { void verifyAgain(); });
+  window.addEventListener("southstar:auth-change", onSessionChange);
+  window.addEventListener("storage", event => {
+    if (event.key === "southstar.auth-event.v1" && event.newValue) onSessionChange();
+  });
+  try {
+    if (typeof BroadcastChannel === "function") {
+      const channel = new BroadcastChannel("southstar-auth");
+      channel.addEventListener("message", event => {
+        if (event.data?.type === "session-changed") onSessionChange();
+      });
+    }
+  } catch {
+    // Storage events remain the cross-tab fallback.
+  }
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void verifyAgain();
   });
