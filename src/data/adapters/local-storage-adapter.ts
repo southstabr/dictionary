@@ -21,10 +21,10 @@ export class LocalStorageAdapter implements DictionaryStorageAdapter {
 
   private writeState(state:ReturnType<typeof readLocalLibrary>):void {
     const shared=readSharedPreferences();
-    const settings:Record<string,unknown>={...state.settings};
-    if(shared?.language)delete settings.interfaceLanguage;
-    if(shared?.theme)delete settings.theme;
-    writeLocalLibrary({...state,settings:settings as unknown as AppSettings});
+    writeLocalLibrary(state,{
+      omitInterfaceLanguage:Boolean(shared?.language),
+      omitTheme:Boolean(shared?.theme)
+    });
   }
 
   async init(): Promise<void> {
