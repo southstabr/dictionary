@@ -18,7 +18,7 @@ Personal Dictionary separa conteúdo lexical, persistência, coordenação de in
 - src/bootstrap: composição da aplicação, sequência de arranque, watchdog e verificações de integração.
 - src/domain: modelos, validação e regras lexicais puras.
 - src/data/ports: contratos de armazenamento.
-- src/data/adapters: adaptador único de localStorage.
+- src/data/adapters: adaptador único de localStorage para a biblioteca local. O idioma e o tema globais são obtidos pelo bridge de preferências partilhadas da SOUTHSTABR; os dados do dicionário nunca são transferidos para cookies, Neon ou D1.
 - src/data: repositório, factory, formato local versionado, limpeza de caches de entrega obsoletos e cópias de segurança.
 - src/app/core: estado, contratos e registos.
 - src/app/controllers: operações e fluxos de utilizador.
