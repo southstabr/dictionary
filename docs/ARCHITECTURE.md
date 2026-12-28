@@ -39,13 +39,13 @@ bootstrap/main.ts instancia DictionaryApp e injecta DictionaryStore através de 
 
 ## Persistência
 
-O repositório utiliza uma única chave versionada no localStorage: `personal-dictionary.library.v2`. A chave `lexora.library.v2` é migrada para a chave canónica depois de leitura válida. Fragmentos antigos `knowledge.*.v1` e o IndexedDB `knowledge-personal-lexicon` são preservados, pois ainda não existe um importador confirmado para eles. Entradas, colecções e preferências são gravadas no mesmo envelope JSON, reduzindo estados parcialmente escritos. A aplicação não cria dados de demonstração no primeiro arranque.
+O repositório utiliza uma única chave versionada no localStorage: `personal-dictionary.library.v2`. Formatos locais anteriores são migrados apenas depois de uma leitura válida. Fragmentos antigos e um IndexedDB anterior são preservados até existir um importador confirmado. Entradas, colecções e preferências são gravadas no mesmo envelope JSON, reduzindo estados parcialmente escritos. A aplicação não cria dados de demonstração no primeiro arranque. A transferência entre navegadores é feita por exportação e importação manual de cópias JSON.
 
 Se o navegador recusar o armazenamento local, a falha é apresentada directamente. Não existe fallback silencioso para IndexedDB ou memória temporária.
 
 ## Limpeza de legado
 
-A limpeza remove apenas caches `dictionary-shell-*`, desregista Service Workers do escopo `/dictionary/` e elimina a chave transitória de diagnóstico. Não apaga chaves de conteúdo `knowledge.*.v1` nem o IndexedDB `knowledge-personal-lexicon`; esses dados ficam preservados até existir uma migração testada.
+A limpeza remove apenas caches `dictionary-shell-*`, desregista Service Workers do escopo `/dictionary/` e elimina a chave transitória de diagnóstico. Não apaga dados lexicais antigos nem o IndexedDB anterior; esses dados ficam preservados até existir uma migração testada.
 
 ## Publicação
 
