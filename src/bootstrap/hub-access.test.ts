@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { requireDictionaryMembership } from './hub-access';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -29,6 +28,8 @@ describe('Personal Dictionary central HUB transport', () => {
     });
     vi.stubGlobal('BroadcastChannel', undefined);
 
+    vi.resetModules();
+    const { requireDictionaryMembership } = await import('./hub-access');
     const allowed = await requireDictionaryMembership({} as HTMLElement);
 
     expect(allowed).toBe(true);
@@ -87,6 +88,10 @@ describe('Personal Dictionary central HUB transport', () => {
       querySelector: vi.fn(() => null),
     } as unknown as HTMLElement;
 
+    vi.resetModules();
+    const { requireDictionaryMembership } = await import('./hub-access');
+    vi.resetModules();
+    const { requireDictionaryMembership } = await import('./hub-access');
     const allowed = await requireDictionaryMembership(root);
 
     expect(allowed).toBe(false);
