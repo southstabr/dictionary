@@ -90,8 +90,6 @@ describe('Personal Dictionary central HUB transport', () => {
 
     vi.resetModules();
     const { requireDictionaryMembership } = await import('./hub-access');
-    vi.resetModules();
-    const { requireDictionaryMembership } = await import('./hub-access');
     const allowed = await requireDictionaryMembership(root);
 
     expect(allowed).toBe(false);
@@ -137,6 +135,8 @@ describe('Personal Dictionary central HUB transport', () => {
       querySelector: vi.fn(() => null),
     } as unknown as HTMLElement;
 
+    vi.resetModules();
+    const { requireDictionaryMembership } = await import('./hub-access');
     const allowed = await requireDictionaryMembership(root);
 
     expect(allowed).toBe(false);
