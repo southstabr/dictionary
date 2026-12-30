@@ -1,5 +1,5 @@
 const HUB_SITE_ORIGIN = "https://southstabr.github.io";
-const PRODUCT_CODE = "DICTIONARY";
+const PRODUCT_ACCESS_KEY = "southstabr.area.personal_dictionary.access";
 let gateVisible = false;
 
 interface HubSystem {
@@ -79,7 +79,9 @@ function renderGate(
 }
 interface HubAccessDecision {
   authorized: boolean;
-  reason?: "membership_active" | "login_required" | "payment_required" | "invalid_system";
+  reason?: "membership_active" | "login_required" | "payment_required" | "invalid_system" |
+    "family_area_disabled" | "family_product_access_disabled" | "area_temporarily_unavailable" |
+    "area_registry_unavailable" | "area_not_registered";
   message?: string;
   redirectUrl?: string;
   system?: HubSystem;
@@ -110,16 +112,21 @@ async function requestHubDecision(): Promise<HubAccessDecision> {
     return await request("/access/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ systemCode: PRODUCT_CODE }),
+      body: JSON.stringify({ accessKey: PRODUCT_ACCESS_KEY }),
     }) as unknown as HubAccessDecision;
   } catch (error) {
     const failure = error as { status?: number; data?: Record<string, unknown> };
-    if (failure.status === 401 || failure.status === 403) {
+    if (failure.status === 401 || failure.status === 403 || failure.status === 503) {
       const denied = failure.data as unknown as HubAccessDecision | undefined;
       if (denied && typeof denied.authorized === "boolean") return denied;
+      const reason = typeof failure.data?.reason === "string"
+        ? failure.data.reason as HubAccessDecision["reason"]
+        : failure.status === 401 ? "login_required"
+          : failure.status === 503 ? "area_temporarily_unavailable" : "payment_required";
       return {
         authorized: false,
-        reason: failure.status === 401 ? "login_required" : "payment_required",
+        reason,
+        message: typeof failure.data?.message === "string" ? failure.data.message : undefined,
       };
     }
     throw new HubAccessRequestError(
@@ -130,27 +137,39 @@ async function requestHubDecision(): Promise<HubAccessDecision> {
 
 function denyAndRedirect(root: HTMLElement, decision: HubAccessDecision): void {
   const loginRequired = decision.reason === "login_required";
-  const target = safeHubDestination(decision.redirectUrl, loginRequired ? "/account/" : "/renewal/");
-  const title = "Access denied";
+  const renewalRequired = decision.reason === "payment_required";
+  const familyDisabled = decision.reason === "family_area_disabled" ||
+    decision.reason === "family_product_access_disabled";
+  const unavailable = decision.reason === "area_temporarily_unavailable" ||
+    decision.reason === "area_registry_unavailable";
+  const target = safeHubDestination(decision.redirectUrl, loginRequired || familyDisabled || unavailable ? "/account/" : "/renewal/");
   const description = loginRequired
     ? "Sign in to your SOUTHSTAR HUB account before opening Personal Dictionary. This application will not start without HUB authorisation."
-    : "Your SOUTHSTAR membership does not currently include active access to Personal Dictionary. Renew it in the HUB to continue. Your saved local library has not been changed.";
-  const status = loginRequired ? "HUB SIGN-IN REQUIRED" : "MEMBERSHIP RENEWAL REQUIRED";
-  const label = loginRequired ? "Sign in at SOUTHSTAR HUB" : "Renew membership at SOUTHSTAR HUB";
-
-  renderGate(root, title, description, status, target, label);
+    : familyDisabled
+      ? "The Family owner has not granted Personal Dictionary access to this guest account. Ask the owner to enable this area. Your local library has not been changed."
+      : unavailable
+        ? decision.message || "Personal Dictionary is temporarily unavailable while Southstabr protects service capacity. Your saved local library has not been changed."
+        : renewalRequired
+          ? "Your current SOUTHSTABR membership does not include Personal Dictionary. Review your plan in the HUB to continue."
+          : decision.message || "The HUB has not confirmed Personal Dictionary access. The application will remain closed until access is verified.";
+  const status = loginRequired ? "HUB SIGN-IN REQUIRED"
+    : familyDisabled ? "FAMILY AREA ACCESS DISABLED"
+      : unavailable ? "AREA TEMPORARILY UNAVAILABLE"
+        : renewalRequired ? "MEMBERSHIP ACCESS REQUIRED" : "HUB ACCESS NOT VERIFIED";
+  const label = loginRequired ? "Sign in at SOUTHSTAR HUB"
+    : renewalRequired ? "Review membership at SOUTHSTAR HUB" : "Open SOUTHSTAR HUB";
+  renderGate(root, "Access denied", description, status, target, label);
+  if (!loginRequired && !renewalRequired) return;
   try {
     window.location.replace(target);
     window.setTimeout(() => {
       if (window.location.origin === HUB_SITE_ORIGIN &&
           window.location.pathname !== new URL(target).pathname &&
           document.visibilityState === "visible") {
-        // Navigation did not leave the product page. Keep the explicit denial screen in place.
-        const message = loginRequired
-          ? "SOUTHSTAR HUB sign-in could not be opened automatically. Use the button below to continue."
-          : "SOUTHSTAR HUB renewal could not be opened automatically. Use the button below to continue.";
         const copy = root.querySelector(".hub-membership-card p");
-        if (copy) copy.textContent = message;
+        if (copy) copy.textContent = loginRequired
+          ? "SOUTHSTAR HUB sign-in could not be opened automatically. Use the button below to continue."
+          : "The membership page could not be opened automatically. Use the button below to continue.";
       }
     }, 1800);
   } catch {
