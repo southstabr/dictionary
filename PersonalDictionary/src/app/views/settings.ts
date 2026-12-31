@@ -99,7 +99,7 @@ export function renderSettings(
   const storageReady = storageMode === 'localstorage';
   const storageName = storageReady ? 'Local storage is available' : 'Local storage is unavailable';
   const storageDescription = storageReady
-    ? 'Your browser confirmed access to PERSONAL_DICTIONARY’s local storage.'
+    ? 'Your browser confirmed access to Personal Dictionary’s local storage.'
     : 'Your browser could not confirm that local storage is available.';
   const storageWarning = !storageReady
     ? '<p class="storage-warning">Local storage could not be confirmed. Avoid closing this page before exporting a backup of your data.</p>'
@@ -120,7 +120,7 @@ export function renderSettings(
       '</div></section>' +
       '<section class="settings-group"><h2 class="settings-group__heading">Support</h2><div class="settings-category-list">' +
       '<button class="settings-category" type="button" data-action="open-donation-modal"><span class="settings-category__icon settings-category__icon--green">' + icon('heart', 23) + '</span>' +
-      '<span class="settings-category__copy"><strong>Donate to PERSONAL_DICTIONARY</strong><small>Support continued development and keep PERSONAL_DICTIONARY growing</small></span>' +
+      '<span class="settings-category__copy"><strong>Support Personal Dictionary</strong><small>Support continued development of Personal Dictionary</small></span>' +
       '<span class="settings-category__chevron">' + icon('chevron-right', 18) + '</span></button>' +
       '</div></section></div>';
   } else if (section === 'appearance') {
@@ -183,7 +183,7 @@ export function renderSettings(
       '<p class="settings-footnote">You can keep between 1 and 30 categories. Removing a category does not delete words already assigned to it; their saved category value remains intact.</p></section>';
   } else if (section === 'dictionary-reading') {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
-      detailHeading('book-open', 'purple', 'PERSONAL_DICTIONARY-SPECIFIC PRESENTATION', 'Customise each dictionary', 'These settings affect only the selected dictionary’s saved content. Interface size and interface contrast remain independent.') +
+      detailHeading('book-open', 'purple', 'Personal Dictionary-SPECIFIC PRESENTATION', 'Customise each dictionary', 'These settings affect only the selected dictionary’s saved content. Interface size and interface contrast remain independent.') +
       renderDictionaryPreferenceList(collections) +
       '<p class="settings-footnote">You can also open a dictionary and choose its display settings from its own toolbar. Changes apply only to that dictionary.</p></section>';
   } else {
@@ -205,6 +205,6 @@ export function renderSettings(
   };
   return '<section class="page-view settings-view settings-view--' + section + '">' +
     '<div class="page-intro settings-intro"><div><span class="eyebrow">PREFERENCES</span><h1>' + titles[section] + '<span class="accent-dot">.</span></h1>' +
-    (section === 'home' ? '<p>Manage your dictionaries, interface, and reading preferences.</p>' : '<p>Settings for your PERSONAL_DICTIONARY library.</p>') +
+    (section === 'home' ? '<p>Manage your dictionaries, interface, and reading preferences.</p>' : '<p>Settings for your Personal Dictionary library.</p>') +
     '</div></div>' + content + '</section>';
 }
