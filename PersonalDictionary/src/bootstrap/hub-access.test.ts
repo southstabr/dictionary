@@ -39,7 +39,7 @@ describe('Personal Dictionary central HUB transport', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ accessKey: 'southstabr.area.personal_dictionary.access' }),
     });
-    expect(setInterval).toHaveBeenCalledWith(expect.any(Function), 120000);
+    expect(setInterval).toHaveBeenCalledWith(expect.any(Function), 300000);
     expect(addWindowListener).toHaveBeenCalledWith('southstar:auth-change', expect.any(Function));
     expect(addDocumentListener).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
   });
