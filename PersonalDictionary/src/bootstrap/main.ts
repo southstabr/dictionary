@@ -21,7 +21,7 @@ if (!membershipAllowed) {
   ]);
 
   const bootLayer = document.getElementById('boot-layer');
-  if (!bootLayer) throw new Error('The DICTIONARY startup layer could not be found.');
+  if (!bootLayer) throw new Error('The PERSONAL_DICTIONARY startup layer could not be found.');
 
   // Cleanup is deliberately non-blocking and runs only after membership has been verified.
   void cleanLegacyStorage().catch(() => undefined);
