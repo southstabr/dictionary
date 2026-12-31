@@ -21,7 +21,7 @@ export async function runBootSequence(app: DictionaryApp, appRoot: HTMLElement, 
     await app.init((stage) => screen.setPhase(stage), controller.signal);
     if (controller.signal.aborted || window.__PERSONAL_DICTIONARY_BOOT_TIMED_OUT) return;
 
-    screen.complete();
+    await screen.complete();
   } catch (error) {
     if (controller.signal.aborted || window.__PERSONAL_DICTIONARY_BOOT_TIMED_OUT) return;
     screen.fail(error);
