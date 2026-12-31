@@ -210,7 +210,7 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
 
   let busy = false;
   let lastVerifiedAt = Date.now();
-  const revalidationIntervalMs = 120000;
+  const revalidationIntervalMs = 300000;
   const verifyAgain = async (force = false): Promise<void> => {
     if (busy || gateVisible || document.visibilityState === "hidden" ||
         (!force && Date.now() - lastVerifiedAt < revalidationIntervalMs)) return;
