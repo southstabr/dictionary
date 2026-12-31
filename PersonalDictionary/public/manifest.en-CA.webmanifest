@@ -3,10 +3,10 @@
   "short_name": "Dictionary",
   "description": "A personal workspace for vocabulary, language and lexical knowledge.",
   "lang": "en-CA",
-  "start_url": "/dictionary/",
-  "scope": "/dictionary/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#11100f",
   "theme_color": "#11100f",
-  "icons": [{"src": "/dictionary/icon.svg","sizes": "any","type": "image/svg+xml","purpose": "any"}]
+  "icons": [{"src": "/icon.svg","sizes": "any","type": "image/svg+xml","purpose": "any"}]
 }
