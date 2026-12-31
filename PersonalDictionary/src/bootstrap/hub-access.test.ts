@@ -10,7 +10,7 @@ describe('Personal Dictionary central HUB transport', () => {
     const request = vi.fn().mockResolvedValue({
       authorized: true,
       reason: 'membership_active',
-      system: { code: 'DICTIONARY' },
+      system: { code: 'PERSONAL_DICTIONARY' },
     });
     const addWindowListener = vi.fn();
     const setInterval = vi.fn();
