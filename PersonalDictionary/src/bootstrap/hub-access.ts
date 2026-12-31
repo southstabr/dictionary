@@ -74,8 +74,8 @@ function renderGate(
   root.append(screen);
   document.documentElement.classList.remove("is-booting");
   document.getElementById("boot-layer")?.remove();
-  window.__DICTIONARY_BOOT_FAILED = true;
-  window.__DICTIONARY_BOOT_COMPLETED = true;
+  window.__PERSONAL_DICTIONARY_BOOT_FAILED = true;
+  window.__PERSONAL_DICTIONARY_BOOT_COMPLETED = true;
 }
 interface HubAccessDecision {
   authorized: boolean;
