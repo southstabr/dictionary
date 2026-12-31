@@ -124,7 +124,7 @@ function renderCollectionDetail(
 
   return '<section class="page-view collection-detail-view">' +
     '<div class="collection-detail-toolbar"><button class="back-link" data-action="back-to-collections">' + icon('arrow-left', 17) + ' All dictionaries</button></div>' +
-    '<header class="collection-detail-heading"><span class="eyebrow">' + formatLabel(format).toUpperCase() + ' DICTIONARY</span>' +
+    '<header class="collection-detail-heading"><span class="eyebrow">' + formatLabel(format).toUpperCase() + ' PERSONAL_DICTIONARY</span>' +
       '<h1>' + escapeHtml(collection.name) + '<span class="accent-dot">.</span></h1>' +
       (collection.description ? '<p>' + escapeHtml(collection.description) + '</p>' : '<p>' + (format === 'monograph' ? 'A detailed study of words and their relationships.' : 'A concise reference for meanings and essential relationships.') + '</p>') +
       '<div class="collection-detail-meta"><span>' + entries.length + ' ' + (entries.length === 1 ? 'entry' : 'entries') + '</span><span>' + (format === 'monograph' ? 'In-depth lexical study' : 'Concise lexical reference') + '</span></div></header>' +
