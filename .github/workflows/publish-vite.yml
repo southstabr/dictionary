@@ -12,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: dictionary-vite-publisher
+  group: studio-personal-dictionary-publisher
   cancel-in-progress: false
 
 jobs:
@@ -27,16 +27,20 @@ jobs:
           node-version: 22
       - name: Install
         run: npm install --no-audit --no-fund
+        working-directory: PersonalDictionary
       - name: Typecheck
         run: npm run typecheck
+        working-directory: PersonalDictionary
       - name: Unit tests
         run: npm test
+        working-directory: PersonalDictionary
       - name: Build Vite production site
         run: npm run build
+        working-directory: PersonalDictionary
       - name: Upload Vite Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: PersonalDictionary/dist
 
   deploy:
     environment:

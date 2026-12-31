@@ -3,6 +3,7 @@
 Requires Node.js 20 or later.
 
 ```sh
+cd PersonalDictionary
 npm install
 npm run dev
 ```
@@ -10,6 +11,7 @@ npm run dev
 ## Verification
 
 ```sh
+cd PersonalDictionary
 npm run typecheck
 npm test
 npm run build
