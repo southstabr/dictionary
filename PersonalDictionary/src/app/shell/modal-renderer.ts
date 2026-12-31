@@ -151,7 +151,7 @@ export function renderModal(modal: AppModal, state: AppState): string {
       ? '<input type="hidden" name="format" value="' + selectedFormat + '">' +
         '<div class="dictionary-format-locked"><span class="eyebrow">FORMAT LOCKED</span><strong>' + (selectedFormat === 'monograph' ? 'Deep Study' : 'Quick Reference') + '</strong>' +
           '<p>This dictionary contains ' + wordCount + ' ' + (wordCount === 1 ? 'word' : 'words') + '. Its format cannot be changed until every word is removed.</p></div>'
-      : '<fieldset class="dictionary-format-choices"><legend>PERSONAL_DICTIONARY FORMAT</legend>' +
+      : '<fieldset class="dictionary-format-choices"><legend>PERSONAL DICTIONARY FORMAT</legend>' +
           '<label class="dictionary-format-choice ' + (selectedFormat === 'compendium' ? 'is-selected' : '') + '"><input type="radio" name="format" value="compendium"' + (selectedFormat === 'compendium' ? ' checked' : '') + '>' +
             '<span class="dictionary-format-choice__title">Quick Reference</span><span class="dictionary-format-choice__description">A concise reference for everyday words, meanings, examples, and essential relationships.</span></label>' +
           '<label class="dictionary-format-choice ' + (selectedFormat === 'monograph' ? 'is-selected' : '') + '"><input type="radio" name="format" value="monograph"' + (selectedFormat === 'monograph' ? ' checked' : '') + '>' +
@@ -165,7 +165,7 @@ export function renderModal(modal: AppModal, state: AppState): string {
     const pageOne = '<section class="collection-wizard-page collection-wizard-page--identity" aria-labelledby="collection-step-one-title">' +
       '<span class="eyebrow">STEP 1 · THE BASICS</span><h3 id="collection-step-one-title">Give your dictionary its identity.</h3>' +
       '<p class="collection-wizard-copy">Choose a clear name and the reference format that suits the way you want to study.</p>' +
-      '<label class="form-field"><span>PERSONAL_DICTIONARY NAME <b>*</b></span><input name="name" dir="auto" required maxlength="80" value="' + escapeHtml(modal.draft.name) + '" placeholder="e.g. Canadian English"></label>' +
+      '<label class="form-field"><span>PERSONAL DICTIONARY NAME <b>*</b></span><input name="name" dir="auto" required maxlength="80" value="' + escapeHtml(modal.draft.name) + '" placeholder="e.g. Canadian English"></label>' +
       formatControl +
       '</section>';
     const pageTwo = '<section class="collection-wizard-page collection-wizard-page--presentation" aria-labelledby="collection-step-two-title">' +
@@ -221,7 +221,7 @@ export function renderModal(modal: AppModal, state: AppState): string {
       '</section>';
 
     return '<div class="modal-scrim collection-wizard-scrim" data-action="close-modal"><section class="confirm-dialog collection-dialog collection-dialog--page-' + (page + 1) + '" role="dialog" aria-modal="true" aria-labelledby="collection-title" data-stop-close>' +
-      '<header class="collection-wizard-header"><div><span class="eyebrow">PERSONAL_DICTIONARY · PERSONAL PERSONAL_DICTIONARY</span><h2 id="collection-title">' + (editing ? 'Edit dictionary' : 'Create a dictionary') + '</h2>' +
+      '<header class="collection-wizard-header"><div><span class="eyebrow">PERSONAL DICTIONARY · YOUR COLLECTION</span><h2 id="collection-title">' + (editing ? 'Edit dictionary' : 'Create a dictionary') + '</h2>' +
         '<p>' + (page === 0 ? 'Start with the essentials. You can customise its presentation on the next page.' : 'Your dictionary’s presentation is saved with it and can be changed later in Settings.') + '</p></div>' +
         '<button class="icon-button" type="button" data-action="close-modal" aria-label="Close dictionary setup">' + icon('close', 19) + '</button></header>' +
       '<div class="collection-wizard-progress" aria-label="Dictionary setup progress">' +
@@ -238,9 +238,9 @@ export function renderModal(modal: AppModal, state: AppState): string {
 
   if (modal.type === 'donations') {
     return '<div class="modal-scrim donation-scrim" data-action="close-modal"><section class="confirm-dialog donation-dialog" role="dialog" aria-modal="true" aria-labelledby="donation-title" data-stop-close>' +
-      '<header class="donation-dialog__header"><div><span class="eyebrow">PERSONAL_DICTIONARY · SUPPORT</span><h2 id="donation-title">Support PERSONAL_DICTIONARY</h2></div>' +
+      '<header class="donation-dialog__header"><div><span class="eyebrow">PERSONAL DICTIONARY · SUPPORT</span><h2 id="donation-title">Support Personal Dictionary</h2></div>' +
       '<button class="icon-button" type="button" data-action="close-modal" aria-label="Close donation window">' + icon('close', 19) + '</button></header>' +
-      '<p class="donation-dialog__intro">Your contribution helps keep PERSONAL_DICTIONARY independent and supports its continued development.</p>' +
+      '<p class="donation-dialog__intro">Your contribution helps keep Personal Dictionary independent and supports its continued development.</p>' +
       '<section class="donation-method"><div class="donation-method__heading"><span>01 · BRAZIL</span><strong>Pix</strong></div>' +
       '<p>Send a Pix transfer from any compatible Brazilian banking app. No Wise account is needed.</p>' +
       '<div class="donation-pix-key"><code>b31bea2a-5133-480d-b767-0ded5a0ff832</code>' +
@@ -250,14 +250,14 @@ export function renderModal(modal: AppModal, state: AppState): string {
       '<p>Contribute through the Wise payment page.</p>' +
       '<a class="button button--accent donation-wise-link" href="https://wise.com/pay/me/marcoskauaf1" target="_blank" rel="noopener noreferrer">Continue with Wise</a>' +
       '<small class="donation-method__note">Wise may ask the payer to sign in, depending on the payment route and its requirements.</small></section>' +
-      '<p class="donation-dialog__privacy">Payments are handled by the selected provider or banking app. PERSONAL_DICTIONARY does not collect banking credentials or card details.</p>' +
+      '<p class="donation-dialog__privacy">Payments are handled by the selected provider or banking app. Personal Dictionary does not collect banking credentials or card details.</p>' +
       '</section></div>';
   }
 
   if (modal.type === 'reset-categories') {
     return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="reset-categories-title" data-stop-close>' +
       '<span class="eyebrow">CATEGORY ORGANISATION</span><h2 id="reset-categories-title">Restore the original list?</h2>' +
-      '<p>This replaces your current category names, descriptions, and order with the original PERSONAL_DICTIONARY list. Existing words keep their saved category identifiers, even when a category is no longer present.</p>' +
+      '<p>This replaces your current category names, descriptions, and order with the original Personal Dictionary list. Existing words keep their saved category identifiers, even when a category is no longer present.</p>' +
       '<div><button class="button button--quiet" type="button" data-action="close-modal">Cancel</button><button class="button button--accent" type="button" data-action="confirm-reset-part-options">' + icon('rotate-ccw', 16) + ' Restore original list</button></div>' +
     '</section></div>';
   }
@@ -269,7 +269,7 @@ export function renderModal(modal: AppModal, state: AppState): string {
     const uniqueCount = new Set(collection.entryIds.filter((id) => !otherIds.has(id))).size;
     const sharedCount = new Set(collection.entryIds.filter((id) => otherIds.has(id))).size;
     return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-dictionary-title" data-stop-close>' +
-      '<span class="eyebrow">PERSONAL_DICTIONARY MANAGEMENT</span><h2 id="delete-dictionary-title">Delete this dictionary?</h2>' +
+      '<span class="eyebrow">PERSONAL DICTIONARY MANAGEMENT</span><h2 id="delete-dictionary-title">Delete this dictionary?</h2>' +
       '<p><bdi dir="auto">' + escapeHtml(collection.name) + '</bdi> and its organisation will be removed. ' +
       (uniqueCount ? translateUi(uniqueCount === 1
         ? '{count} word belongs only to this dictionary and will also be deleted.'
