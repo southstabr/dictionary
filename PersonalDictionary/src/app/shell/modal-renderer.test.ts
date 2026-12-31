@@ -88,8 +88,8 @@ describe('relationship browser panels', () => {
     };
     const html = renderModal(modal, { ...state, collections: [] } as AppState);
     expect(html).toContain('STEP 1 · THE BASICS');
-    expect(html).toContain('PERSONAL_DICTIONARY NAME');
-    expect(html).toContain('PERSONAL_DICTIONARY FORMAT');
+    expect(html).toContain('PERSONAL DICTIONARY NAME');
+    expect(html).toContain('PERSONAL DICTIONARY FORMAT');
     expect(html).toContain('data-action="collection-next-page"');
     expect(html).not.toContain('name="description"');
     expect(html).not.toContain('CONTENT TYPEFACE');
@@ -170,7 +170,7 @@ describe('relationship browser panels', () => {
 describe('donation modal', () => {
   it('offers only Pix and Wise with the configured receiving details', () => {
     const html = renderModal({ type: 'donations' }, state);
-    expect(html).toContain('Support PERSONAL_DICTIONARY');
+    expect(html).toContain('Support Personal Dictionary');
     expect(html).toContain('b31bea2a-5133-480d-b767-0ded5a0ff832');
     expect(html).toContain('data-action="copy-donation-pix-key"');
     expect(html).toContain('href="https://wise.com/pay/me/marcoskauaf1"');
