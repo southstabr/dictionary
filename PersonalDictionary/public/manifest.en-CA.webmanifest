@@ -1,6 +1,6 @@
 {
   "name": "Personal Dictionary",
-  "short_name": "Dictionary",
+  "short_name": "Personal",
   "description": "A personal workspace for vocabulary, language and lexical knowledge.",
   "lang": "en-CA",
   "start_url": "./",
