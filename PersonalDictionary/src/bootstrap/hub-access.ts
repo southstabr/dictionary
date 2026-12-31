@@ -208,26 +208,79 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
     return false;
   }
 
+  const revalidationIntervalMs = 60000;
   let busy = false;
-  let lastVerifiedAt = Date.now();
-  const revalidationIntervalMs = 300000;
+  let pendingRequests = 0;
+  let remainingMs = revalidationIntervalMs;
+  let timer: number | null = null;
+  let deadline = 0;
+
+  const scheduleRevalidation = (): void => {
+    if (busy || pendingRequests > 0 || gateVisible || timer !== null) return;
+    deadline = Date.now() + remainingMs;
+    timer = window.setTimeout(() => {
+      timer = null;
+      remainingMs = 0;
+      void verifyAgain(true);
+    }, Math.max(0, remainingMs));
+  };
+
+  const onRequestPending = (): void => {
+    pendingRequests += 1;
+    if (pendingRequests === 1 && timer !== null) {
+      remainingMs = Math.max(0, deadline - Date.now());
+      window.clearTimeout(timer);
+      timer = null;
+    }
+  };
+
+  const onRequestSettled = (): void => {
+    pendingRequests = Math.max(0, pendingRequests - 1);
+    if (pendingRequests === 0) scheduleRevalidation();
+  };
+
+  const onAuthVerified = (): void => {
+    remainingMs = revalidationIntervalMs;
+    if (timer !== null) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
+    scheduleRevalidation();
+  };
+
   const verifyAgain = async (force = false): Promise<void> => {
-    if (busy || gateVisible || document.visibilityState === "hidden" ||
-        (!force && Date.now() - lastVerifiedAt < revalidationIntervalMs)) return;
+    if (busy || gateVisible || document.visibilityState === "hidden") return;
+    if (pendingRequests > 0) {
+      if (force) remainingMs = 0;
+      return;
+    }
+    if (!force && timer !== null) return;
+
+    if (timer !== null) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
     busy = true;
     try {
       const nextDecision = await requestHubDecision();
-      lastVerifiedAt = Date.now();
-      if (nextDecision.authorized !== true) denyAndRedirect(root, nextDecision);
+      if (nextDecision.authorized !== true) {
+        denyAndRedirect(root, nextDecision);
+        return;
+      }
+      remainingMs = revalidationIntervalMs;
     } catch {
       showVerificationFailure(root);
     } finally {
       busy = false;
+      scheduleRevalidation();
     }
   };
+
   const onSessionChange = (): void => { void verifyAgain(true); };
 
-  window.setInterval(() => { void verifyAgain(); }, revalidationIntervalMs);
+  window.addEventListener("southstar:request-pending", onRequestPending);
+  window.addEventListener("southstar:request-settled", onRequestSettled);
+  window.addEventListener("southstar:auth-verified", onAuthVerified);
   window.addEventListener("focus", () => { void verifyAgain(); });
   window.addEventListener("southstar:auth-change", onSessionChange);
   window.addEventListener("storage", event => {
@@ -246,5 +299,7 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void verifyAgain();
   });
+  remainingMs = revalidationIntervalMs;
+  scheduleRevalidation();
   return true;
 }
