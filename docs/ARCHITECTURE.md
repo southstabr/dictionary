@@ -47,6 +47,14 @@ Se o navegador recusar o armazenamento local, a falha é apresentada directament
 
 A limpeza remove apenas caches `dictionary-shell-*`, desregista Service Workers do escopo `/dictionary/` e elimina a chave transitória de diagnóstico. Não apaga dados lexicais antigos nem o IndexedDB anterior; esses dados ficam preservados até existir uma migração testada.
 
+## Autorização central e limites de comunicação
+
+- O Dicionário Pessoal não envia o conteúdo lexical, entradas, coleções, exercícios, histórico de estudo ou backups para Core, Engine, Obsidian, Neon ou D1. Esses dados permanecem no `localStorage` do navegador e nas exportações/importações manuais.
+- A única verificação remota funcional do produto é `POST /access/check`, usando o cliente compartilhado `window.SouthstarHubAPI`. Ela confirma sessão, estado da conta, plano e permissão familiar para a área Personal Dictionary.
+- A verificação acontece na inicialização, em alterações explícitas de sessão e ao retornar ao foco após o intervalo. A revalidação periódica é de cinco minutos, não uma consulta por edição ou por ação lexical.
+- A origem atual desse cliente ainda é o endpoint Core hospedado no Neon. O caminho pretendido é Core ingress → Obsidian → Core provider/Neon. A migração só estará concluída quando o Core ingress estiver implantado, o endereço do cliente for alterado e a autorização real for testada ponta a ponta. Não considerar o simples uso do cliente compartilhado como prova de que o Studio já chega ao Obsidian.
+- Se a verificação central falhar, o dicionário não abre; os dados locais não são apagados nem enviados como alternativa.
+
 ## Publicação
 
 O workflow de qualidade valida o código. O workflow de publicação Vite é executado depois da rotina automática `pages build and deployment`, garantindo que o artefacto compilado seja publicado por último. O objectivo permanente é configurar GitHub Pages com origem GitHub Actions para remover a rotina Jekyll concorrente.
