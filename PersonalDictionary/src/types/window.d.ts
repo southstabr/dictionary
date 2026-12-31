@@ -12,7 +12,7 @@ declare global {
     SouthstarLanguage?: {
       ready: Promise<unknown>;
       getLanguage: () => 'pt-BR' | 'es-AR' | 'en-CA';
-      setProduct: (product: 'hub' | 'moneta' | 'dictionary') => void;
+      setProduct: (product: 'hub' | 'finance' | 'personal_dictionary') => void;
     };
   }
 }
