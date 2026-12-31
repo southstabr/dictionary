@@ -13,14 +13,16 @@ describe('Personal Dictionary central HUB transport', () => {
       system: { code: 'PERSONAL_DICTIONARY' },
     });
     const addWindowListener = vi.fn();
-    const setInterval = vi.fn();
+    const setTimeout = vi.fn(() => 1);
+    const clearTimeout = vi.fn();
     const addDocumentListener = vi.fn();
 
     vi.stubGlobal('window', {
       location: { hostname: 'southstabr.github.io' },
       SouthstarHubAPI: { request },
       addEventListener: addWindowListener,
-      setInterval,
+      setTimeout,
+      clearTimeout,
     });
     vi.stubGlobal('document', {
       visibilityState: 'visible',
@@ -39,7 +41,10 @@ describe('Personal Dictionary central HUB transport', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ accessKey: 'southstabr.area.personal_dictionary.access' }),
     });
-    expect(setInterval).toHaveBeenCalledWith(expect.any(Function), 300000);
+    expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), 60000);
+    expect(addWindowListener).toHaveBeenCalledWith('southstar:request-pending', expect.any(Function));
+    expect(addWindowListener).toHaveBeenCalledWith('southstar:request-settled', expect.any(Function));
+    expect(addWindowListener).toHaveBeenCalledWith('southstar:auth-verified', expect.any(Function));
     expect(addWindowListener).toHaveBeenCalledWith('southstar:auth-change', expect.any(Function));
     expect(addDocumentListener).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
   });
@@ -101,12 +106,13 @@ describe('Personal Dictionary central HUB transport', () => {
   it('fails closed when the shared HUB transport is unavailable', async () => {
     const request = vi.fn();
     const addWindowListener = vi.fn();
-    const setInterval = vi.fn();
+    const setTimeout = vi.fn();
     const addDocumentListener = vi.fn();
     vi.stubGlobal('window', {
       location: { hostname: 'southstabr.github.io' },
       addEventListener: addWindowListener,
-      setInterval,
+      setTimeout,
+      clearTimeout: vi.fn(),
     });
     vi.stubGlobal('document', {
       visibilityState: 'visible',
@@ -141,6 +147,6 @@ describe('Personal Dictionary central HUB transport', () => {
 
     expect(allowed).toBe(false);
     expect(request).not.toHaveBeenCalled();
-    expect(setInterval).not.toHaveBeenCalled();
+    expect(setTimeout).not.toHaveBeenCalled();
   });
 });
