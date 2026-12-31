@@ -155,21 +155,21 @@
         const revealDelay = 850;
         const clock = bootLayer?.querySelector('[data-boot-clock]');
 
-        window.__DICTIONARY_BOOT_STARTED_AT = startedAt;
+        window.__PERSONAL_DICTIONARY_BOOT_STARTED_AT = startedAt;
 
         const reveal = (force = false) => {
           if (!bootLayer) return;
-          if (!force && (window.__DICTIONARY_BOOT_COMPLETED || window.__DICTIONARY_BOOT_FAILED || window.__DICTIONARY_BOOT_TIMED_OUT)) return;
+          if (!force && (window.__PERSONAL_DICTIONARY_BOOT_COMPLETED || window.__PERSONAL_DICTIONARY_BOOT_FAILED || window.__PERSONAL_DICTIONARY_BOOT_TIMED_OUT)) return;
           if (bootLayer.classList.contains('is-visible')) return;
           bootLayer.classList.add('is-visible');
           bootLayer.setAttribute('aria-hidden', 'false');
-          window.__DICTIONARY_BOOT_SCREEN_SHOWN_AT = Date.now();
+          window.__PERSONAL_DICTIONARY_BOOT_SCREEN_SHOWN_AT = Date.now();
         };
 
         window.setTimeout(() => reveal(), revealDelay);
 
         const watchdog = window.setInterval(() => {
-          if (window.__DICTIONARY_BOOT_COMPLETED || window.__DICTIONARY_BOOT_FAILED) {
+          if (window.__PERSONAL_DICTIONARY_BOOT_COMPLETED || window.__PERSONAL_DICTIONARY_BOOT_FAILED) {
             window.clearInterval(watchdog);
             return;
           }
@@ -183,15 +183,15 @@
           if (elapsed < 30000) return;
 
           window.clearInterval(watchdog);
-          window.__DICTIONARY_BOOT_TIMED_OUT = true;
-          window.__DICTIONARY_BOOT_FAILED = true;
-          window.__DICTIONARY_BOOT_ABORT?.();
+          window.__PERSONAL_DICTIONARY_BOOT_TIMED_OUT = true;
+          window.__PERSONAL_DICTIONARY_BOOT_FAILED = true;
+          window.__PERSONAL_DICTIONARY_BOOT_ABORT?.();
           reveal(true);
           document.documentElement.classList.remove('is-booting');
 
           if (!bootLayer) return;
 
-          const managed = Boolean(window.__DICTIONARY_BOOT_MANAGED);
+          const managed = Boolean(window.__PERSONAL_DICTIONARY_BOOT_MANAGED);
           const checking = bootLayer.querySelector('[data-boot-check][data-status="checking"]');
           const passedChecks = Array.from(bootLayer.querySelectorAll('[data-boot-check][data-status="passed"]'));
           const lastPassed = passedChecks.length ? passedChecks[passedChecks.length - 1] : null;
