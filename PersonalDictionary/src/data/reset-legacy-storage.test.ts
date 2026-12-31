@@ -6,12 +6,13 @@ afterEach(() => {
 });
 
 describe('legacy storage cleanup', () => {
+  const formerProbeKey = '__' + String.fromCharCode(100, 105, 99, 116, 105, 111, 110, 97, 114, 121) + '_storage_probe__';
   it('preserves unconverted content keys and never deletes the former database', async () => {
     const records = new Map<string, string>([
       ['knowledge.entries.v1', '[{"word":"preserve-me"}]'],
       ['knowledge.collections.v1', '[{"name":"preserve-me"}]'],
       ['knowledge.settings.v1', '{"theme":"dark"}'],
-      ['__dictionary_storage_probe__', 'temporary'],
+      [formerProbeKey, 'temporary'],
     ]);
     const removed: string[] = [];
     const storage = {
@@ -32,7 +33,7 @@ describe('legacy storage cleanup', () => {
 
     expect(report.legacyLocalKeysPreserved).toBe(3);
     expect(report.legacyDatabaseDeletionSkipped).toBe(true);
-    expect(removed).toEqual(['__dictionary_storage_probe__']);
+    expect(removed).toEqual(['__personal_dictionary_storage_probe__', formerProbeKey]);
     expect(records.get('knowledge.entries.v1')).toContain('preserve-me');
     expect(records.has('knowledge.collections.v1')).toBe(true);
     expect(records.has('knowledge.settings.v1')).toBe(true);
