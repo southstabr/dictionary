@@ -183,7 +183,7 @@ export function renderSettings(
       '<p class="settings-footnote">You can keep between 1 and 30 categories. Removing a category does not delete words already assigned to it; their saved category value remains intact.</p></section>';
   } else if (section === 'dictionary-reading') {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
-      detailHeading('book-open', 'purple', 'Personal Dictionary-SPECIFIC PRESENTATION', 'Customise each dictionary', 'These settings affect only the selected dictionary’s saved content. Interface size and interface contrast remain independent.') +
+      detailHeading('book-open', 'purple', 'PERSONAL DICTIONARY PRESENTATION', 'Customise each dictionary', 'These settings affect only the selected dictionary’s saved content. Interface size and interface contrast remain independent.') +
       renderDictionaryPreferenceList(collections) +
       '<p class="settings-footnote">You can also open a dictionary and choose its display settings from its own toolbar. Changes apply only to that dictionary.</p></section>';
   } else {
