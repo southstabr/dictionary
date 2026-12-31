@@ -63,7 +63,7 @@ export class BootScreen {
     this.updateProgress();
   }
 
-  complete(): void {
+  async complete(): Promise<void> {
     this.stop();
     document.documentElement.classList.remove('is-booting');
     document.body.classList.remove('is-booting');
@@ -80,7 +80,15 @@ export class BootScreen {
     const shownAt = window.__PERSONAL_DICTIONARY_BOOT_SCREEN_SHOWN_AT ?? Date.now();
     const visibleFor = Date.now() - shownAt;
     const remaining = Math.max(0, MINIMUM_VISIBLE_MS - visibleFor);
-    this.exitTimer = window.setTimeout(() => this.exit(), remaining);
+
+    // Keep the shared star visible until this product-specific startup layer
+    // has completed its own exit animation.
+    await new Promise<void>((resolve) => {
+      this.exitTimer = window.setTimeout(() => {
+        this.exit();
+        window.setTimeout(resolve, EXIT_ANIMATION_MS);
+      }, remaining);
+    });
   }
 
   fail(error: unknown): void {
