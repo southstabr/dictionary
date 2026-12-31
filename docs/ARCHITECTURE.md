@@ -45,7 +45,7 @@ Se o navegador recusar o armazenamento local, a falha é apresentada directament
 
 ## Limpeza de legado
 
-A limpeza remove apenas caches `dictionary-shell-*`, desregista Service Workers do escopo `/dictionary/` e elimina a chave transitória de diagnóstico. Não apaga dados lexicais antigos nem o IndexedDB anterior; esses dados ficam preservados até existir uma migração testada.
+A limpeza remove apenas caches obsoletos do Personal Dictionary, desregista Service Workers de versões anteriores sem depender de uma rota fixa e elimina as chaves transitórias de diagnóstico. Não apaga dados lexicais antigos nem o IndexedDB anterior; esses dados ficam preservados até existir uma migração testada.
 
 ## Autorização central e limites de comunicação
 
@@ -57,7 +57,7 @@ A limpeza remove apenas caches `dictionary-shell-*`, desregista Service Workers 
 
 ## Publicação
 
-O workflow de qualidade valida o código. O workflow de publicação Vite é executado depois da rotina automática `pages build and deployment`, garantindo que o artefacto compilado seja publicado por último. O objectivo permanente é configurar GitHub Pages com origem GitHub Actions para remover a rotina Jekyll concorrente.
+O Vite utiliza caminhos relativos para assets e manifestos, permitindo publicar o Personal Dictionary na raiz do seu próprio host sem depender de um prefixo de URL fixo. O workflow de qualidade valida o código. O workflow de publicação Vite é executado depois da rotina automática `pages build and deployment`, garantindo que o artefacto compilado seja publicado por último. O objectivo permanente é configurar GitHub Pages com origem GitHub Actions para remover a rotina Jekyll concorrente.
 
 ## Recuperação
 
