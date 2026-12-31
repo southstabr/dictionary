@@ -3,10 +3,10 @@
   "short_name": "Dicionário",
   "description": "Uma biblioteca pessoal de vocabulário, linguagem e conhecimento lexical.",
   "lang": "pt-BR",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#11100f",
   "theme_color": "#11100f",
-  "icons": [{"src": "/icon.svg","sizes": "any","type": "image/svg+xml","purpose": "any"}]
+  "icons": [{"src": "./icon.svg","sizes": "any","type": "image/svg+xml","purpose": "any"}]
 }
