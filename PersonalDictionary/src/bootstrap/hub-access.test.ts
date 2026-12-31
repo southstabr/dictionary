@@ -5,8 +5,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Personal Dictionary central HUB transport', () => {
-  it('uses the shared HUB client for the initial entitlement check and scheduled revalidation', async () => {
+describe('Personal Dictionary dedicated Studio ingress transport', () => {
+  it('uses the dedicated Studio client for the initial entitlement check and scheduled revalidation', async () => {
     const request = vi.fn().mockResolvedValue({
       authorized: true,
       reason: 'membership_active',
@@ -19,7 +19,7 @@ describe('Personal Dictionary central HUB transport', () => {
 
     vi.stubGlobal('window', {
       location: { hostname: 'southstabr.github.io' },
-      SouthstarHubAPI: { request },
+      SouthstabrStudioAPI: { request },
       addEventListener: addWindowListener,
       setTimeout,
       clearTimeout,
@@ -73,7 +73,7 @@ describe('Personal Dictionary central HUB transport', () => {
     const createElement = vi.fn(() => { const node = element(); elements.push(node); return node; });
     vi.stubGlobal('window', {
       location: { hostname: 'southstabr.github.io', origin: 'https://dictionary.southstabr.com', pathname: '/dictionary/', replace },
-      SouthstarHubAPI: { request },
+      SouthstabrStudioAPI: { request },
       addEventListener: vi.fn(),
       setInterval: vi.fn(),
       setTimeout: vi.fn(),
@@ -103,7 +103,7 @@ describe('Personal Dictionary central HUB transport', () => {
     expect(elements.some(node => String(node.textContent).includes(message))).toBe(true);
   });
 
-  it('fails closed when the shared HUB transport is unavailable', async () => {
+  it('fails closed when the dedicated Studio transport is unavailable', async () => {
     const request = vi.fn();
     const addWindowListener = vi.fn();
     const setTimeout = vi.fn();
