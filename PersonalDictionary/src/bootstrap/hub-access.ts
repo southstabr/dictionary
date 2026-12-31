@@ -2,7 +2,7 @@ const HUB_SITE_ORIGIN = "https://southstabr.github.io";
 const PRODUCT_ACCESS_KEY = "southstabr.area.personal_dictionary.access";
 let gateVisible = false;
 
-interface HubSystem {
+interface StudioHubSystem {
   code: string;
   name?: string;
 }
@@ -84,7 +84,7 @@ interface HubAccessDecision {
     "area_registry_unavailable" | "area_not_registered";
   message?: string;
   redirectUrl?: string;
-  system?: HubSystem;
+  system?: StudioHubSystem;
   validUntil?: string;
 }
 
@@ -104,9 +104,9 @@ function safeHubDestination(rawUrl: string | undefined, fallbackPath: "/account/
 }
 
 async function requestHubDecision(): Promise<HubAccessDecision> {
-  const request = window.SouthstarHubAPI?.request;
+  const request = window.SouthstabrStudioAPI?.request;
   if (typeof request !== "function") {
-    throw new HubAccessRequestError("The shared SOUTHSTAR HUB client is unavailable.");
+    throw new HubAccessRequestError("The dedicated Studio access client is unavailable.");
   }
   try {
     return await request("/access/check", {
@@ -151,7 +151,7 @@ function denyAndRedirect(root: HTMLElement, decision: HubAccessDecision): void {
         ? decision.message || "Personal Dictionary is temporarily unavailable while Southstabr protects service capacity. Your saved local library has not been changed."
         : renewalRequired
           ? "Your current SOUTHSTABR membership does not include Personal Dictionary. Review your plan in the HUB to continue."
-          : decision.message || "The HUB has not confirmed Personal Dictionary access. The application will remain closed until access is verified.";
+          : decision.message || "Obsidian has not confirmed Personal Dictionary access. The application will remain closed until access is verified.";
   const status = loginRequired ? "HUB SIGN-IN REQUIRED"
     : familyDisabled ? "FAMILY AREA ACCESS DISABLED"
       : unavailable ? "AREA TEMPORARILY UNAVAILABLE"
@@ -182,7 +182,7 @@ function showVerificationFailure(root: HTMLElement): void {
   renderGate(
     root,
     "Access denied",
-    "The HUB could not verify your account or membership. Personal Dictionary will not start until the central access service confirms permission. Check your connection and try again.",
+    "Obsidian could not verify your account or membership. Personal Dictionary will not start until the central access service confirms permission. Check your connection and try again.",
     "HUB VERIFICATION UNAVAILABLE",
     target,
     "Open SOUTHSTAR HUB",
