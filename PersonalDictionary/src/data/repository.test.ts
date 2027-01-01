@@ -23,7 +23,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('Dictionary single-store persistence', () => {
   it('starts with a genuinely empty library and default preferences', async () => {
     vi.stubGlobal('localStorage', createStorageMock());
-    const store = new DictionaryRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter('local-development'));
 
     await store.init();
 
@@ -51,7 +51,7 @@ describe('Dictionary single-store persistence', () => {
         notify: () => { notifications += 1; return true; },
       },
     });
-    const store = new DictionaryRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter('local-development'));
     await store.init();
 
     const settings = await store.getSettings();
@@ -80,7 +80,7 @@ describe('Dictionary single-store persistence', () => {
       settings: { key: 'app', interfaceLanguage: 'en-CA', fontScale: 1.4, seeded: true },
     }));
     vi.stubGlobal('localStorage', storage);
-    const store = new DictionaryRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter('local-development'));
     await store.init();
 
     const settings = await store.getSettings();
@@ -91,7 +91,7 @@ describe('Dictionary single-store persistence', () => {
   it('persists entries, collections and settings in one versioned envelope', async () => {
     const storage = createStorageMock();
     vi.stubGlobal('localStorage', storage);
-    const store = new DictionaryRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter('local-development'));
     await store.init();
 
     const entry = { id: 'entry-1', term: 'clarity' } as unknown as Entry;
@@ -125,7 +125,7 @@ describe('Dictionary single-store persistence', () => {
 
   it('removes deleted entries from every collection without touching other entries', async () => {
     vi.stubGlobal('localStorage', createStorageMock());
-    const store = new DictionaryRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter('local-development'));
     await store.init();
     const first = { id: 'entry-1', term: 'clarity' } as unknown as Entry;
     const second = { id: 'entry-2', term: 'nuance' } as unknown as Entry;
@@ -175,7 +175,7 @@ describe('Dictionary single-store persistence', () => {
     const storage = createStorageMock();
     storage.setItem(LOCAL_LIBRARY_KEY, '{broken');
     vi.stubGlobal('localStorage', storage);
-    const store = new DictionaryRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter('local-development'));
     await expect(store.init()).rejects.toThrow('cannot be read');
     expect(storage.getItem(LOCAL_LIBRARY_KEY)).toBe('{broken');
   });

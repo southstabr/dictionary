@@ -7,7 +7,7 @@ export class LocalStorageAdapter implements DictionaryStorageAdapter {
   readonly mode = 'localstorage' as const;
   private readonly storageKey: string;
 
-  constructor(userId: string = 'local-development') {
+  constructor(userId: string) {
     this.storageKey = getLocalLibraryKey(userId);
   }
 

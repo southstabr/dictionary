@@ -7,11 +7,13 @@ afterEach(() => {
 
 describe('Personal Dictionary dedicated Studio ingress transport', () => {
   it('uses the dedicated Studio client for the initial entitlement check and scheduled revalidation', async () => {
-    const request = vi.fn().mockResolvedValue({
-      authorized: true,
-      reason: 'membership_active',
-      system: { code: 'PERSONAL_DICTIONARY' },
-    });
+    const request = vi.fn((path: string) => Promise.resolve(path === '/auth/me'
+      ? { user: { id: '11111111-1111-4111-8111-111111111111' } }
+      : {
+          authorized: true,
+          reason: 'membership_active',
+          system: { code: 'PERSONAL_DICTIONARY' },
+        }));
     const addWindowListener = vi.fn();
     const setTimeout = vi.fn(() => 1);
     const clearTimeout = vi.fn();
@@ -34,13 +36,14 @@ describe('Personal Dictionary dedicated Studio ingress transport', () => {
     const { requireDictionaryMembership } = await import('./hub-access');
     const allowed = await requireDictionaryMembership({} as HTMLElement);
 
-    expect(allowed).toBe(true);
-    expect(request).toHaveBeenCalledTimes(1);
+    expect(allowed).toBe('11111111-1111-4111-8111-111111111111');
+    expect(request).toHaveBeenCalledTimes(2);
     expect(request).toHaveBeenCalledWith('/access/check', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ accessKey: 'southstabr.area.personal_dictionary.access' }),
     });
+    expect(request).toHaveBeenCalledWith('/auth/me', { method: 'GET', cache: 'no-store' });
     expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), 60000);
     expect(addWindowListener).toHaveBeenCalledWith('southstar:request-pending', expect.any(Function));
     expect(addWindowListener).toHaveBeenCalledWith('southstar:request-settled', expect.any(Function));

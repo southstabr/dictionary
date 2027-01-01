@@ -35,7 +35,7 @@ Personal Dictionary separa conteúdo lexical, persistência, coordenação de in
 
 ## Composição
 
-bootstrap/main.ts instancia DictionaryApp e injecta DictionaryStore através de createDictionaryStore(). boot-sequence.ts coordena verificações de módulos e etapas de inicialização. A aplicação comunica o progresso por um contrato tipado e não importa o ecrã de arranque.
+bootstrap/main.ts confirma a autorização de área e obtém a identidade autenticada em `/auth/me` antes de instanciar DictionaryApp. `createDictionaryStore(userId)` exige esse identificador verificado e injecta um DictionaryStore cujo namespace local é exclusivo da conta. `boot-sequence.ts` coordena verificações de módulos e etapas de inicialização. A aplicação comunica o progresso por um contrato tipado e não importa o ecrã de arranque.
 
 ## Persistência
 

@@ -9,7 +9,7 @@ import { LocalStorageAdapter } from './adapters/local-storage-adapter';
  * fallbacks, sample-data seeds, or competing storage engines.
  */
 export class DictionaryRepository implements DictionaryStore {
-  constructor(private readonly storage: DictionaryStorageAdapter = new LocalStorageAdapter()) {}
+  constructor(private readonly storage: DictionaryStorageAdapter) {}
 
   init(): Promise<void> { return this.storage.init(); }
 
