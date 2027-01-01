@@ -73,14 +73,14 @@ function parseLocalLibrary(raw: string): LocalLibraryState {
 }
 
 /** Reads only the authenticated account's namespace; unassigned legacy keys are never fallbacks. */
-export function readLocalLibrary(storageKey: string = LOCAL_LIBRARY_KEY): LocalLibraryState {
+export function readLocalLibrary(storageKey: string): LocalLibraryState {
   const raw = localStorage.getItem(storageKey);
   return raw ? parseLocalLibrary(raw) : createEmptyLocalLibrary();
 }
 
 export function writeLocalLibrary(
   state: LocalLibraryState,
-  storageKey: string = LOCAL_LIBRARY_KEY,
+  storageKey: string,
   options: { omitInterfaceLanguage?: boolean; omitTheme?: boolean } = {},
 ): void {
   try {
@@ -105,7 +105,7 @@ export function writeLocalLibrary(
 }
 
 /** Initialises only the selected account namespace. It never claims the old shared device library. */
-export function migrateLocalLibrary(storageKey: string = LOCAL_LIBRARY_KEY): LocalLibraryState {
+export function migrateLocalLibrary(storageKey: string): LocalLibraryState {
   const exists = localStorage.getItem(storageKey) !== null;
   const state = readLocalLibrary(storageKey);
   if (!exists) writeLocalLibrary(state, storageKey);
@@ -117,7 +117,7 @@ export function hasUnassignedLegacyLibrary(): boolean {
 }
 
 /** Explicit migration only. The caller must obtain the current account's consent before invoking it. */
-export function importUnassignedLegacyLibrary(storageKey: string = LOCAL_LIBRARY_KEY): LocalLibraryState {
+export function importUnassignedLegacyLibrary(storageKey: string): LocalLibraryState {
   const existingRaw = localStorage.getItem(storageKey);
   const existing = existingRaw ? parseLocalLibrary(existingRaw) : createEmptyLocalLibrary();
   if (existing.entries.length > 0 || existing.collections.length > 0) {
