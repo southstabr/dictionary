@@ -1,7 +1,6 @@
 import type { AppSettings, Collection, Entry } from '../domain/types';
 import type { DictionaryStore } from './ports/dictionary-store';
 import type { DictionaryStorageAdapter } from './ports/storage-adapter';
-import { LocalStorageAdapter } from './adapters/local-storage-adapter';
 
 /**
  * Coordinates library operations while depending on one storage contract.
