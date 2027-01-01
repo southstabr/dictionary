@@ -40,5 +40,8 @@ export class DictionaryRepository implements DictionaryStore {
     return this.storage.replaceAll(entries, collections, settings);
   }
 
+  hasUnassignedLegacyLibrary(): boolean { return this.storage.hasUnassignedLegacyLibrary(); }
+  importUnassignedLegacyLibrary(): Promise<void> { return this.storage.importUnassignedLegacyLibrary(); }
+
   getStorageMode(): 'localstorage' { return this.storage.mode; }
 }

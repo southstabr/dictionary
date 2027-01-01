@@ -28,6 +28,16 @@ describe('appearance and accessibility settings', () => {
     expect(html).toContain('Support continued development');
   });
 
+  it('keeps unassigned legacy data separate and only offers import for an empty account library', () => {
+    const emptyAccount = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'storage', undefined, [], true, true);
+    expect(emptyAccount).toContain('Older library found on this device');
+    expect(emptyAccount).toContain('data-action="review-legacy-library"');
+
+    const existingAccount = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'storage', undefined, [], true, false);
+    expect(existingAccount).toContain('keep the older library separate');
+    expect(existingAccount).not.toContain('data-action="review-legacy-library"');
+  });
+
   it('separates interface accessibility controls from dictionary typography', () => {
     const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'reading');
     expect(html).toContain('data-setting-font');

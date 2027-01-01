@@ -5,4 +5,6 @@ export function registerBackupActions(actions: ActionRegistry, backup: BackupCon
   actions.register('export-backup', () => backup.exportBackup());
   actions.register('import-trigger', () => backup.triggerPicker());
   actions.register('confirm-import', () => backup.confirmImport());
+  actions.register('review-legacy-library', () => backup.requestLegacyImport());
+  actions.register('confirm-legacy-import', () => backup.confirmLegacyImport());
 }

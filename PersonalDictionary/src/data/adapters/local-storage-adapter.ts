@@ -1,6 +1,6 @@
 import type { AppSettings, Collection, Entry } from '../../domain/types';
 import type { DictionaryStorageAdapter } from '../ports/storage-adapter';
-import { getLocalLibraryKey, migrateLocalLibrary, readLocalLibrary, writeLocalLibrary } from '../local-library';
+import { getLocalLibraryKey, hasUnassignedLegacyLibrary, importUnassignedLegacyLibrary, migrateLocalLibrary, readLocalLibrary, writeLocalLibrary } from '../local-library';
 import { readSharedPreferences, writeSharedPreferences } from '../../platform/shared-preferences';
 
 export class LocalStorageAdapter implements DictionaryStorageAdapter {
@@ -91,5 +91,13 @@ export class LocalStorageAdapter implements DictionaryStorageAdapter {
   async replaceAll(entries: Entry[], collections: Collection[], settings: AppSettings): Promise<void> {
     const state={version:2 as const,entries,collections,settings};
     this.writeState(state);
+  }
+
+  hasUnassignedLegacyLibrary(): boolean {
+    return hasUnassignedLegacyLibrary();
+  }
+
+  async importUnassignedLegacyLibrary(): Promise<void> {
+    importUnassignedLegacyLibrary(this.storageKey);
   }
 }

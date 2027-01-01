@@ -104,6 +104,11 @@ describe('account-scoped local library storage', () => {
     expect(values.has(LEGACY_LOCAL_LIBRARY_KEY)).toBe(true);
   });
 
+  it('does not report a successful import when another tab has already claimed the legacy source', () => {
+    expect(() => importUnassignedLegacyLibrary(getLocalLibraryKey(USER_A))).toThrow('No unassigned older library');
+    expect(readLocalLibrary(getLocalLibraryKey(USER_A)).entries).toEqual([]);
+  });
+
   it('preserves malformed legacy data for diagnostics instead of deleting it', () => {
     values.set(LEGACY_LOCAL_LIBRARY_KEY, '{not-json');
 

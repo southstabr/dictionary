@@ -25,6 +25,33 @@ export class BackupController {
     }
   }
 
+  requestLegacyImport(): void {
+    if (!this.runtime.store.hasUnassignedLegacyLibrary()) {
+      this.runtime.notify('No unassigned older library is available.', 'info');
+      return;
+    }
+    if (this.runtime.state.entries.length > 0 || this.runtime.state.collections.length > 0) {
+      this.runtime.notify('This account already has a library. The older device data has been kept separate.', 'info');
+      return;
+    }
+    this.runtime.state.modal = { type: 'legacy-import' };
+    this.runtime.render();
+  }
+
+  async confirmLegacyImport(): Promise<void> {
+    if (this.runtime.state.modal?.type !== 'legacy-import') return;
+    try {
+      await this.runtime.store.importUnassignedLegacyLibrary();
+      await this.runtime.refresh();
+      this.runtime.state.modal = null;
+      this.runtime.state.view = 'library';
+      this.runtime.state.exerciseId = this.runtime.state.entries[0]?.id;
+      this.runtime.notify('The older library was imported into this account.');
+    } catch (error) {
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not import the older library.', 'error');
+    }
+  }
+
   async confirmImport(): Promise<void> {
     if (this.runtime.state.modal?.type !== 'import') return;
     try {

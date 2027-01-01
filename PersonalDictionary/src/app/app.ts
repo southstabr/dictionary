@@ -85,6 +85,8 @@ export class DictionaryApp implements AppRuntime {
       format: collection.format === 'monograph' ? 'monograph' : 'compendium',
     }));
     this.state.settings = settings;
+    this.state.legacyLibraryAvailable = this.store.hasUnassignedLegacyLibrary();
+    this.state.legacyLibraryImportAllowed = entries.length === 0 && collections.length === 0;
   }
 
   navigate(view: AppView): void {

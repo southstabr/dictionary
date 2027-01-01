@@ -94,6 +94,8 @@ export function renderSettings(
   section: SettingsSection = 'home',
   integrityReport?: LibraryIntegrityReport,
   collections: Collection[] = [],
+  legacyLibraryAvailable = false,
+  legacyLibraryImportAllowed = false,
 ): string {
   const scale = String(settings.fontScale || 1);
   const storageReady = storageMode === 'localstorage';
@@ -137,6 +139,7 @@ export function renderSettings(
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
       detailHeading('database', 'blue', 'LOCAL DATA', 'Local storage & backups', 'Your dictionaries are stored in this browser. Export a backup to transfer or recover your library.') +
       '<div class="storage-status storage-status--' + (storageReady ? 'ready' : 'unavailable') + '"><span class="storage-status__icon">' + icon(storageReady ? 'check-circle' : 'alert-circle', 20) + '</span><span class="storage-status__copy"><strong>' + storageName + '</strong><small>' + storageDescription + '</small></span></div>' +
+      (legacyLibraryAvailable ? '<div class="storage-warning legacy-storage-notice" role="status"><strong>Older library found on this device</strong><p>It was saved before account separation and may belong to another account. Nothing has been imported into this account.</p>' + (legacyLibraryImportAllowed ? '<button class="button button--quiet" type="button" data-action="review-legacy-library">Review import</button>' : '<p>This account already has its own library. To avoid overwriting it, keep the older library separate and export a backup before making manual changes.</p>') + '</div>' : '') +
       '<div class="backup-last">' + icon('history', 17) + '<span>' + escapeHtml(formatDate(settings.lastBackupAt)) + '</span></div>' +
       storageWarning +
       '<div class="settings-actions"><button class="button button--accent" data-action="export-backup">' + icon('download', 17) + ' Export backup</button><button class="button button--quiet" data-action="import-trigger">' + icon('upload', 17) + ' Restore backup</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div>' +

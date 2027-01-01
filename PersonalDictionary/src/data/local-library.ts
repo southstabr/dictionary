@@ -125,7 +125,7 @@ export function importUnassignedLegacyLibrary(storageKey: string = LOCAL_LIBRARY
   }
 
   const sourceKey = UNASSIGNED_LEGACY_KEYS.find((key) => localStorage.getItem(key) !== null);
-  if (!sourceKey) return existing;
+  if (!sourceKey) throw new Error('No unassigned older library is available.');
 
   const raw = localStorage.getItem(sourceKey);
   if (!raw) return existing;

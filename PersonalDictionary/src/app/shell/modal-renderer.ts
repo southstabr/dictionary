@@ -288,6 +288,10 @@ export function renderModal(modal: AppModal, state: AppState): string {
       escapeHtml(modal.entryId) + '">' + icon('trash', 17) + ' Delete</button></div></section></div>';
   }
 
+  if (modal.type === 'legacy-import') {
+    return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="legacy-import-title" data-stop-close><span class="eyebrow">ACCOUNT-SCOPED STORAGE</span><h2 id="legacy-import-title">Import older device library?</h2><p>Only continue if you recognise this library as yours. It was saved before account separation and may contain another person’s data. Your current library must be empty. The original device data is removed only after a verified copy.</p><div><button class="button button--quiet" type="button" data-action="close-modal">Keep it separate</button><button class="button button--accent" type="button" data-action="confirm-legacy-import">' + icon('upload', 17) + ' Import into this account</button></div></section></div>';
+  }
+
   const importSummary = translateUi('The file {filename} contains {entries} entries and {dictionaries} dictionaries. Your current data will be replaced.')
     .replace('{filename}', escapeHtml(modal.filename))
     .replace('{entries}', String(modal.payload.entries.length))

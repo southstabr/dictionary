@@ -12,5 +12,7 @@ export interface DictionaryStore {
   getSettings(): Promise<AppSettings>;
   saveSettings(settings: AppSettings): Promise<void>;
   replaceAll(entries: Entry[], collections: Collection[], settings: AppSettings): Promise<void>;
+  hasUnassignedLegacyLibrary(): boolean;
+  importUnassignedLegacyLibrary(): Promise<void>;
   getStorageMode(): 'localstorage';
 }

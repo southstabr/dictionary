@@ -27,6 +27,7 @@ export type AppModal =
   | { type: 'reset-categories' }
   | { type: 'donations' }
   | { type: 'import'; payload: BackupEnvelope; filename: string }
+  | { type: 'legacy-import' }
   | null;
 
 export interface AppState {
@@ -36,6 +37,8 @@ export interface AppState {
   settings: AppSettings;
   settingsSection: SettingsSection;
   integrityReport?: LibraryIntegrityReport;
+  legacyLibraryAvailable: boolean;
+  legacyLibraryImportAllowed: boolean;
   selectedId?: string;
   selectedCollectionId?: string;
   activeRelationGroup?: RelationGroupKey;
@@ -57,6 +60,8 @@ export function createInitialState(): AppState {
     collections: [],
     settings: { ...DEFAULT_APP_SETTINGS },
     settingsSection: 'home',
+    legacyLibraryAvailable: false,
+    legacyLibraryImportAllowed: false,
     search: '',
     partOfSpeech: 'all',
     favouritesOnly: false,
