@@ -90,8 +90,8 @@ function renderGate(
 interface HubAccessDecision {
   authorized: boolean;
   reason?: "membership_active" | "login_required" | "payment_required" | "invalid_system" |
-    "family_area_disabled" | "family_product_access_disabled" | "area_temporarily_unavailable" |
-    "area_registry_unavailable" | "area_not_registered";
+    "family_area_disabled" | "family_product_access_disabled" | "account_restricted" |
+    "area_temporarily_unavailable" | "area_registry_unavailable" | "area_not_registered";
   message?: string;
   redirectUrl?: string;
   system?: StudioHubSystem;
@@ -126,12 +126,13 @@ async function requestHubDecision(): Promise<HubAccessDecision> {
     }) as unknown as HubAccessDecision;
   } catch (error) {
     const failure = error as { status?: number; data?: Record<string, unknown> };
-    if (failure.status === 401 || failure.status === 403 || failure.status === 503) {
+    if (failure.status === 401 || failure.status === 403 || failure.status === 423 || failure.status === 503) {
       const denied = failure.data as unknown as HubAccessDecision | undefined;
       if (denied && typeof denied.authorized === "boolean") return denied;
       const reason = typeof failure.data?.reason === "string"
         ? failure.data.reason as HubAccessDecision["reason"]
         : failure.status === 401 ? "login_required"
+          : failure.status === 423 ? "account_restricted"
           : failure.status === 503 ? "area_temporarily_unavailable" : "payment_required";
       return {
         authorized: false,
@@ -152,11 +153,14 @@ function denyAndRedirect(root: HTMLElement, decision: HubAccessDecision): void {
     decision.reason === "family_product_access_disabled";
   const unavailable = decision.reason === "area_temporarily_unavailable" ||
     decision.reason === "area_registry_unavailable";
-  const target = safeHubDestination(decision.redirectUrl, loginRequired || familyDisabled || unavailable ? "/account/" : "/renewal/");
+  const accountRestricted = decision.reason === "account_restricted";
+  const target = safeHubDestination(decision.redirectUrl, loginRequired || familyDisabled || unavailable || accountRestricted ? "/account/" : "/renewal/");
   const description = loginRequired
     ? "Sign in to your SOUTHSTAR HUB account before opening Personal Dictionary. This application will not start without HUB authorisation."
     : familyDisabled
       ? "The Family owner has not granted Personal Dictionary access to this guest account. Ask the owner to enable this area. Your local library has not been changed."
+      : accountRestricted
+      ? decision.message || "This account is temporarily restricted from product areas. Your local library remains intact; the Dashboard and contest remain available."
       : unavailable
         ? decision.message || "Personal Dictionary is temporarily unavailable while Southstabr protects service capacity. Your saved local library has not been changed."
         : renewalRequired
@@ -164,8 +168,9 @@ function denyAndRedirect(root: HTMLElement, decision: HubAccessDecision): void {
           : decision.message || "The HUB has not confirmed Personal Dictionary access. The application will remain closed until access is verified.";
   const status = loginRequired ? "HUB SIGN-IN REQUIRED"
     : familyDisabled ? "FAMILY AREA ACCESS DISABLED"
-      : unavailable ? "AREA TEMPORARILY UNAVAILABLE"
-        : renewalRequired ? "MEMBERSHIP ACCESS REQUIRED" : "HUB ACCESS NOT VERIFIED";
+      : accountRestricted ? "ACCOUNT ACCESS RESTRICTED"
+        : unavailable ? "AREA TEMPORARILY UNAVAILABLE"
+          : renewalRequired ? "MEMBERSHIP ACCESS REQUIRED" : "HUB ACCESS NOT VERIFIED";
   const label = loginRequired ? "Sign in at SOUTHSTAR HUB"
     : renewalRequired ? "Review membership at SOUTHSTAR HUB" : "Open SOUTHSTAR HUB";
   renderGate(root, "Access denied", description, status, target, label);
