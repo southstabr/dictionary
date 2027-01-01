@@ -212,10 +212,24 @@ function showVerificationFailure(root: HTMLElement): void {
   );
 }
 
-export async function requireDictionaryMembership(root: HTMLElement): Promise<boolean> {
+const ACCOUNT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+async function requestAuthenticatedOwnerId(): Promise<string> {
+  const request = window.SouthstabrStudioAPI?.request;
+  if (typeof request !== "function") throw new HubAccessRequestError("The shared SOUTHSTAR HUB client is unavailable.");
+  const profile = await request("/auth/me", { method: "GET", cache: "no-store" });
+  const user = profile.user && typeof profile.user === "object" ? profile.user as Record<string, unknown> : null;
+  const userId = typeof user?.id === "string" ? user.id.trim().toLowerCase() : "";
+  if (!ACCOUNT_ID_PATTERN.test(userId)) {
+    throw new HubAccessRequestError("The HUB did not return a verified account identity.");
+  }
+  return userId;
+}
+
+export async function requireDictionaryMembership(root: HTMLElement): Promise<string | false> {
   // Local development and test servers are intentionally exempt. Public hosting is not.
   if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
-    return true;
+    return "local-development";
   }
 
   let decision: HubAccessDecision;
@@ -228,6 +242,14 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
 
   if (decision.authorized !== true) {
     denyAndRedirect(root, decision);
+    return false;
+  }
+
+  let storageOwnerId: string;
+  try {
+    storageOwnerId = await requestAuthenticatedOwnerId();
+  } catch {
+    showVerificationFailure(root);
     return false;
   }
 
@@ -290,6 +312,18 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
         denyAndRedirect(root, nextDecision);
         return;
       }
+      if (force) {
+        const nextOwnerId = await requestAuthenticatedOwnerId();
+        if (nextOwnerId !== storageOwnerId) {
+          gateVisible = true;
+          root.replaceChildren();
+          const notice = document.createElement("p");
+          notice.textContent = "Your Southstabr account changed. Refreshing the private dictionary workspace…";
+          root.append(notice);
+          window.location.reload();
+          return;
+        }
+      }
       remainingMs = revalidationIntervalMs;
     } catch {
       showVerificationFailure(root);
@@ -304,7 +338,7 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
   window.addEventListener("southstar:request-pending", onRequestPending);
   window.addEventListener("southstar:request-settled", onRequestSettled);
   window.addEventListener("southstar:auth-verified", onAuthVerified);
-  window.addEventListener("focus", () => { void verifyAgain(); });
+  window.addEventListener("focus", () => { void verifyAgain(true); });
   window.addEventListener("southstar:auth-change", onSessionChange);
   window.addEventListener("storage", event => {
     if (event.key === "southstar.auth-event.v1" && event.newValue) onSessionChange();
@@ -320,9 +354,9 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
     // Storage events remain the cross-tab fallback.
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") void verifyAgain();
+    if (document.visibilityState === "visible") void verifyAgain(true);
   });
   remainingMs = revalidationIntervalMs;
   scheduleRevalidation();
-  return true;
+  return storageOwnerId;
 }

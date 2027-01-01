@@ -109,6 +109,20 @@ describe('Dictionary single-store persistence', () => {
     expect(persisted.settings.fontScale).toBe(1.1);
   });
 
+  it('isolates two authenticated accounts that share one browser storage origin', async () => {
+    const storage = createStorageMock();
+    vi.stubGlobal('localStorage', storage);
+    const first = new DictionaryRepository(new LocalStorageAdapter('11111111-1111-4111-8111-111111111111'));
+    const second = new DictionaryRepository(new LocalStorageAdapter('22222222-2222-4222-8222-222222222222'));
+    await first.init();
+    await second.init();
+
+    await first.saveEntry({ id: 'private-to-first', term: 'steadfast' } as unknown as Entry);
+
+    expect(await first.listEntries()).toHaveLength(1);
+    expect(await second.listEntries()).toEqual([]);
+  });
+
   it('removes deleted entries from every collection without touching other entries', async () => {
     vi.stubGlobal('localStorage', createStorageMock());
     const store = new DictionaryRepository(new LocalStorageAdapter());

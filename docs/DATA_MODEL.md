@@ -29,11 +29,15 @@ Remover uma palavra elimina a entrada da biblioteca e remove a respectiva refer�
 
 A interface da aplicação é fixada em inglês canadiano (`en-CA`). O idioma de cada entrada é atribuído automaticamente a partir do sistema de escrita detectado; quando o texto usa o alfabeto latino, o padrão é `en-CA`. A direcção de escrita é tratada separadamente e não exige que a pessoa introduza códigos de idioma.
 
-## Persistência local
+## Persistência local e isolamento por conta
 
-Toda a biblioteca continua guardada num único envelope JSON versionado na chave `personal-dictionary.library.v2` do localStorage. Na primeira abertura após a actualização, os dados existentes são migrados da chave anterior para esta chave; a origem só é removida depois de a nova cópia ser gravada com sucesso. Entradas, colecções e preferências específicas do dicionário permanecem locais. O idioma da interface e o tema global são migrados para o cookie partilhado `southstar.preferences.v1` e deixam de ser duplicados no envelope quando esse cookie está disponível. Uma escrita substitui o envelope completo, evitando que entradas, colecções e preferências específicas do dicionário fiquem em versões diferentes.
+A biblioteca é guardada num envelope JSON versionado no `localStorage`, numa chave derivada do identificador de conta devolvido pelo Obsidian após a autorização central: `personal-dictionary.library.v3:<account-id>`. O identificador não é aceite de parâmetros do navegador nem de dados editáveis pelo cliente; a aplicação consulta a identidade autenticada em `/auth/me` antes de abrir o armazenamento. Em desenvolvimento local é usado um namespace separado.
 
-A instalação começa com arrays vazios quando não existe uma biblioteca anterior. Não existe semeadura de dados demonstrativos. A limpeza de migração remove apenas chaves e estruturas antigas conhecidas do próprio produto.
+Duas contas no mesmo navegador recebem namespaces diferentes. Uma conta nunca usa a biblioteca de outra como fallback. O idioma da interface e o tema global continuam no cookie partilhado `southstar.preferences.v1`; entradas, colecções e preferências específicas do dicionário permanecem no namespace da conta. Uma escrita substitui um único envelope completo, evitando versões parciais entre entradas, colecções e definições.
+
+As antigas chaves globais `personal-dictionary.library.v2` e `lexora.library.v2` são tratadas como dados locais sem proprietário verificado. Não são carregadas automaticamente para a primeira conta que entrar no navegador. Permanecem intactas até uma migração explicitamente confirmada pelo titular; a operação recusa sobrescrever uma biblioteca de conta que já contenha entradas ou colecções e só remove a chave de origem depois de a cópia ser gravada e verificada com sucesso. Dados malformados permanecem preservados para diagnóstico.
+
+A instalação começa com arrays vazios quando não existe uma biblioteca para a conta. Não existe semeadura de dados demonstrativos. A limpeza de migração remove apenas caches e estruturas antigas conhecidas do próprio produto.
 
 ## Evolução
 

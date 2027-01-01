@@ -50,7 +50,7 @@ if (!membershipAllowed) {
   // Cleanup is deliberately non-blocking and runs only after membership has been verified.
   void cleanLegacyStorage().catch(() => undefined);
 
-  const app = new DictionaryApp(root, createDictionaryStore());
+  const app = new DictionaryApp(root, createDictionaryStore(membershipAllowed));
   await runBootSequence(app, root, bootLayer);
   releaseSharedPreloader();
 }

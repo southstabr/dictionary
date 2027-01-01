@@ -1,13 +1,18 @@
 import type { AppSettings, Collection, Entry } from '../../domain/types';
 import type { DictionaryStorageAdapter } from '../ports/storage-adapter';
-import { migrateLocalLibrary, readLocalLibrary, writeLocalLibrary } from '../local-library';
+import { getLocalLibraryKey, migrateLocalLibrary, readLocalLibrary, writeLocalLibrary } from '../local-library';
 import { readSharedPreferences, writeSharedPreferences } from '../../platform/shared-preferences';
 
 export class LocalStorageAdapter implements DictionaryStorageAdapter {
   readonly mode = 'localstorage' as const;
+  private readonly storageKey: string;
+
+  constructor(userId: string = 'local-development') {
+    this.storageKey = getLocalLibraryKey(userId);
+  }
 
   private readState() {
-    const state=readLocalLibrary();
+    const state=readLocalLibrary(this.storageKey);
     const shared=readSharedPreferences();
     if(shared?.language||shared?.theme){
       state.settings={
@@ -21,7 +26,7 @@ export class LocalStorageAdapter implements DictionaryStorageAdapter {
 
   private writeState(state:ReturnType<typeof readLocalLibrary>):void {
     const shared=readSharedPreferences();
-    writeLocalLibrary(state,{
+    writeLocalLibrary(state,this.storageKey,{
       omitInterfaceLanguage:Boolean(shared?.language),
       omitTheme:Boolean(shared?.theme)
     });
@@ -34,7 +39,7 @@ export class LocalStorageAdapter implements DictionaryStorageAdapter {
     const probe = '__dictionary_storage_probe__';
     localStorage.setItem(probe, 'ok');
     localStorage.removeItem(probe);
-    const migrated=migrateLocalLibrary();
+    const migrated=migrateLocalLibrary(this.storageKey);
     const shared=readSharedPreferences();
     if(!shared?.language||!shared?.theme){
       writeSharedPreferences({
