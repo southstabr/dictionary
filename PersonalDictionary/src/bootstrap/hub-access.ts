@@ -318,7 +318,7 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<st
           gateVisible = true;
           root.replaceChildren();
           const notice = document.createElement("p");
-          notice.textContent = "Your Southstabr account changed. Refreshing the private dictionary workspace…";
+          notice.textContent = "Your Southstabr account changed. Refreshing the account-specific dictionary workspace…";
           root.append(notice);
           window.location.reload();
           return;
