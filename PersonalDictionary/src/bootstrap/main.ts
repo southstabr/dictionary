@@ -14,7 +14,20 @@ const releaseSharedPreloader = (): void => {
 };
 
 // Membership must be confirmed before local storage is loaded or initialised.
-const membershipAllowed = await requireDictionaryMembership(root);
+const availabilityGate = Reflect.get(window, "SouthstabrAvailabilityGate") as { isActive?: () => boolean } | undefined;
+const waitForAvailabilityRecovery = (): Promise<void> => new Promise(resolve => {
+  const finish = (): void => {
+    window.removeEventListener("southstabr:availability-restored", finish);
+    resolve();
+  };
+  window.addEventListener("southstabr:availability-restored", finish, { once: true });
+  if (!availabilityGate?.isActive?.()) finish();
+});
+let membershipAllowed = await requireDictionaryMembership(root);
+while (!membershipAllowed && availabilityGate?.isActive?.()) {
+  await waitForAvailabilityRecovery();
+  membershipAllowed = await requireDictionaryMembership(root);
+}
 if (!membershipAllowed) {
   // Keep the protected library closed, but let the already-rendered access gate show.
   window.__PERSONAL_DICTIONARY_BOOT_FAILED = true;
