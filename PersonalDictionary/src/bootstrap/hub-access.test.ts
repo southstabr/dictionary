@@ -51,12 +51,12 @@ describe('Personal Dictionary dedicated Studio ingress transport', () => {
 
   it.each([
     ['family_area_disabled', 403, 'FAMILY AREA ACCESS DISABLED', 'The Family owner has not granted Personal Dictionary access'],
-    ['account_restricted', 423, 'ACCOUNT ACCESS RESTRICTED', 'temporarily restricted from product areas'],
+    ['account_restricted', 423, 'ACCOUNT ACCESS RESTRICTED', 'The Dashboard and contest remain available'],
     ['area_temporarily_unavailable', 503, 'AREA TEMPORARILY UNAVAILABLE', 'Capacity protection is active'],
   ])('keeps the local library closed without redirecting for %s', async (reason, status, expectedStatus, message) => {
     const request = vi.fn().mockRejectedValue({
       status,
-      data: { authorized: false, reason, message },
+      data: { authorized: false, reason, message, restriction: reason === 'account_restricted' ? { type: 'penalty_pending', ownerUserId: 'principal-account' } : undefined },
     });
     const replace = vi.fn();
     const element = () => ({
