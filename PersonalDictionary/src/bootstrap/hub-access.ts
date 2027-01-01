@@ -96,6 +96,7 @@ interface HubAccessDecision {
   redirectUrl?: string;
   system?: StudioHubSystem;
   validUntil?: string;
+  availabilityUnavailable?: boolean;
 }
 
 class HubAccessRequestError extends Error {}
@@ -125,7 +126,13 @@ async function requestHubDecision(): Promise<HubAccessDecision> {
       body: JSON.stringify({ accessKey: PRODUCT_ACCESS_KEY }),
     }) as unknown as HubAccessDecision;
   } catch (error) {
-    const failure = error as { status?: number; data?: Record<string, unknown> };
+    const failure = error as { status?: number; code?: string; data?: Record<string, unknown> };
+    const availability = failure.data?.availability as Record<string, unknown> | undefined;
+    if (availability?.status === "unavailable") {
+      const gate = Reflect.get(window, "SouthstabrAvailabilityGate") as { show?: (details: Record<string, unknown>) => void } | undefined;
+      gate?.show?.({ code: failure.code || availability.code || "central_gateway_unavailable", availability });
+      return { authorized: false, reason: "area_temporarily_unavailable", availabilityUnavailable: true };
+    }
     if (failure.status === 401 || failure.status === 403 || failure.status === 423 || failure.status === 503) {
       const denied = failure.data as unknown as HubAccessDecision | undefined;
       if (denied && typeof denied.authorized === "boolean") return denied;
@@ -147,6 +154,7 @@ async function requestHubDecision(): Promise<HubAccessDecision> {
 }
 
 function denyAndRedirect(root: HTMLElement, decision: HubAccessDecision): void {
+  if (decision.availabilityUnavailable) return;
   const loginRequired = decision.reason === "login_required";
   const renewalRequired = decision.reason === "payment_required";
   const familyDisabled = decision.reason === "family_area_disabled" ||
