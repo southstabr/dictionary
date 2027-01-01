@@ -18,7 +18,7 @@ Personal Dictionary separa conteúdo lexical, persistência, coordenação de in
 - src/bootstrap: composição da aplicação, sequência de arranque, watchdog e verificações de integração.
 - src/domain: modelos, validação e regras lexicais puras.
 - src/data/ports: contratos de armazenamento.
-- src/data/adapters: adaptador único de localStorage para a biblioteca local. O idioma e o tema globais são obtidos pelo bridge de preferências partilhadas da SOUTHSTABR; os dados do dicionário nunca são transferidos para cookies, Neon ou D1.
+- src/data/adapters: adaptador único de localStorage para a biblioteca local. O idioma e o tema globais são obtidos pelo bridge de preferências partilhadas da SOUTHSTABR; os dados do dicionário nunca são transferidos para cookies ou bancos de dados remotos.
 - src/data: repositório, factory, formato local versionado, limpeza de caches de entrega obsoletos e cópias de segurança.
 - src/app/core: estado, contratos e registos.
 - src/app/controllers: operações e fluxos de utilizador.
@@ -49,11 +49,11 @@ A limpeza remove apenas caches obsoletos do Personal Dictionary, desregista Serv
 
 ## Autorização central e limites de comunicação
 
-- O Dicionário Pessoal não envia o conteúdo lexical, entradas, coleções, exercícios, histórico de estudo ou backups para Core, Engine, Obsidian, Neon ou D1. Esses dados permanecem no `localStorage` do navegador e nas exportações/importações manuais.
+- O Dicionário Pessoal não envia o conteúdo lexical, entradas, coleções, exercícios, histórico de estudo ou backups para Core, Engine, Obsidian ou D1. Esses dados permanecem no `localStorage` do navegador e nas exportações/importações manuais.
 - A única verificação remota funcional do produto é `POST /access/check`, usando o cliente compartilhado `window.SouthstarHubAPI`. Ela confirma sessão, estado da conta, plano e permissão familiar para a área Personal Dictionary.
 - A verificação acontece na inicialização, em alterações explícitas de sessão e ao retornar ao foco após o intervalo. A revalidação periódica é de cinco minutos, não uma consulta por edição ou por ação lexical.
 - O Studio usa um cliente de acesso próprio (`SouthstabrStudioAPI`) que restringe as chamadas ao contrato de verificação do Personal Dictionary e delega a requisição ao Core ingress: `https://southstabr-core-ingress.southstabr-api.workers.dev/access/check`. O Core ingress assina a operação como serviço `core` e encaminha-a pelo Service Binding privado ao Obsidian. O Core provider valida a sessão, a conta, o plano e a permissão familiar da área.
-- O Studio não mantém banco de conteúdo nem replica autenticação. O Dicionário continua local no navegador; somente a decisão de acesso é centralizada. A sessão HttpOnly é enviada com credenciais incluídas e nunca é exposta ao JavaScript. O endpoint antigo Neon `hubapi` permanece removido.
+- O Studio não mantém banco de conteúdo nem replica autenticação. O Dicionário continua local no navegador; somente a decisão de acesso é centralizada. A sessão HttpOnly é enviada com credenciais incluídas e nunca é exposta ao JavaScript. O endpoint antigo de identidade externa permanece removido; a autorização é feita exclusivamente pelo Obsidian.
 - Se a verificação central falhar, o dicionário não abre; os dados locais não são apagados nem enviados como alternativa.
 
 ## Publicação
