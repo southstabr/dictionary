@@ -121,6 +121,11 @@ export class DictionaryApp implements AppRuntime {
   }
 
   notify(message: string, kind: ToastKind = 'success'): void {
+    const estrela = Reflect.get(window, "SouthstabrEstrela") as { notifyMessage?: (message: string, kind: string, options?: Record<string, unknown>) => unknown } | undefined;
+    if (typeof estrela?.notifyMessage === "function") {
+      estrela.notifyMessage(message, kind === "error" ? "error" : kind === "success" ? "success" : "information", { duration: 5200 });
+      return;
+    }
     this.state.toast = { message, kind };
     this.render();
     if (this.toastTimer) window.clearTimeout(this.toastTimer);
