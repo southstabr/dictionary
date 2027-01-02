@@ -53,7 +53,16 @@ export class DictionaryApp implements AppRuntime {
     window.addEventListener('resize', refreshLayout, { passive: true });
     window.addEventListener('orientationchange', refreshLayout, { passive: true });
     window.visualViewport?.addEventListener('resize', refreshLayout, { passive: true });
-    window.addEventListener('southstar:languagechange', refreshLayout);
+    window.addEventListener('southstar:languagechange', (event: Event) => {
+      const nextLanguage = (event as CustomEvent<{ language?: unknown }>).detail?.language;
+      if (nextLanguage === 'pt-BR' || nextLanguage === 'en-CA' || nextLanguage === 'es-AR') {
+        if (this.state.settings.interfaceLanguage !== nextLanguage) {
+          this.state.settings = { ...this.state.settings, interfaceLanguage: nextLanguage };
+          this.render();
+        }
+      }
+      refreshLayout();
+    });
     window.addEventListener('southstar:themechange', (event: Event) => {
       const nextTheme = (event as CustomEvent<{ theme?: unknown }>).detail?.theme;
       if (!isInterfaceTheme(nextTheme) || this.state.settings.theme === nextTheme) return;
