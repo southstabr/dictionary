@@ -102,6 +102,19 @@ export class BootScreen {
     window.__PERSONAL_DICTIONARY_BOOT_ABORT = undefined;
 
     const message = error instanceof Error ? error.message : 'An unexpected error occurred during startup.';
+    const estrela = Reflect.get(window, 'SouthstabrEstrela') as { notify?: (id: string, options?: Record<string, unknown>) => unknown } | undefined;
+    if (typeof estrela?.notify === 'function') {
+      this.root.classList.remove('boot-is-exiting', 'is-visible');
+      this.root.setAttribute('aria-hidden', 'true');
+      this.root.replaceChildren();
+      window.__PERSONAL_DICTIONARY_BOOT_SCREEN_SHOWN_AT = undefined;
+      estrela.notify('ER-063', {
+        title: 'Could not open the library',
+        message: 'Personal Dictionary could not complete a required startup check. Your locally stored dictionary remains under its existing safeguards.',
+      });
+      console.error('Personal Dictionary startup failed.', error);
+      return;
+    }
     const panel = document.createElement('main');
     panel.className = 'boot-failure';
     panel.setAttribute('role', 'alert');
