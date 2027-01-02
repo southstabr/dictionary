@@ -12,6 +12,8 @@ declare global {
     SouthstarLanguage?: {
       ready: Promise<unknown>;
       getLanguage: () => 'pt-BR' | 'es-AR' | 'en-CA';
+      getTheme: () => 'light' | 'dark';
+      setTheme: (theme: 'light' | 'dark') => Promise<boolean>;
       setProduct: (product: 'hub' | 'finance' | 'personal_dictionary') => void;
     };
   }
