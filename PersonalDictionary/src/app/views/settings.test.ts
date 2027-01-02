@@ -5,7 +5,11 @@ import { renderSettings } from './settings';
 describe('appearance and accessibility settings', () => {
   it('offers persistent dark and light theme choices', () => {
     const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'appearance');
-    expect(html).toContain('Choose your theme');
+    expect(html).toContain('Choose your interface');
+    expect(html).toContain('data-setting-language');
+    expect(html).toContain('pt-BR');
+    expect(html).toContain('en-CA');
+    expect(html).toContain('es-AR');
     expect(html).toContain('data-setting-theme value="dark" checked');
     expect(html).toContain('data-setting-theme value="light"');
     expect(html).toContain('Pure black canvas');
