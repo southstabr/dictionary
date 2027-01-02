@@ -54,6 +54,12 @@ export class DictionaryApp implements AppRuntime {
     window.addEventListener('orientationchange', refreshLayout, { passive: true });
     window.visualViewport?.addEventListener('resize', refreshLayout, { passive: true });
     window.addEventListener('southstar:languagechange', refreshLayout);
+    window.addEventListener('southstar:themechange', (event: Event) => {
+      const nextTheme = (event as CustomEvent<{ theme?: unknown }>).detail?.theme;
+      if (!isInterfaceTheme(nextTheme) || this.state.settings.theme === nextTheme) return;
+      this.state.settings = { ...this.state.settings, theme: nextTheme };
+      this.render();
+    });
     if ('ResizeObserver' in window) {
       const layoutObserver = new ResizeObserver(refreshLayout);
       layoutObserver.observe(this.root);
@@ -135,7 +141,10 @@ export class DictionaryApp implements AppRuntime {
 
     const settings = this.state.settings;
     document.documentElement.lang = window.SouthstarLanguage?.getLanguage() ?? document.documentElement.lang ?? 'en-CA';
-    document.documentElement.dataset.theme = isInterfaceTheme(settings.theme) ? settings.theme : 'dark';
+    const sharedTheme = window.SouthstarLanguage?.getTheme();
+    document.documentElement.dataset.theme = isInterfaceTheme(sharedTheme)
+      ? sharedTheme
+      : isInterfaceTheme(settings.theme) ? settings.theme : 'dark';
     document.documentElement.style.setProperty('--reading-scale', String(settings.fontScale || 1));
     document.documentElement.style.setProperty('--interface-scale', String(settings.fontScale || 1));
     document.documentElement.dataset.interfaceFont = settings.contentFont ?? 'system';
