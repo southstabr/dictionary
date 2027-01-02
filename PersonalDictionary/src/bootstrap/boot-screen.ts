@@ -109,10 +109,9 @@ export class BootScreen {
       this.root.replaceChildren();
       window.__PERSONAL_DICTIONARY_BOOT_SCREEN_SHOWN_AT = undefined;
       estrela.notify('ER-063', {
-        title: 'Could not open the library',
-        message: 'Personal Dictionary could not complete a required startup check. Your locally stored dictionary remains under its existing safeguards.',
+        title: 'Could not open the library.',
+        message: 'The application encountered a problem while starting up.',
       });
-      console.error('Personal Dictionary startup failed.', error);
       return;
     }
     const panel = document.createElement('main');
