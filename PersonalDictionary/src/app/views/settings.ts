@@ -128,7 +128,14 @@ export function renderSettings(
   } else if (section === 'appearance') {
     const selectedTheme = isInterfaceTheme(settings.theme) ? settings.theme : 'dark';
     content = backButton() + '<section class="settings-panel settings-panel--detail settings-appearance-panel">' +
-      detailHeading('settings', 'blue', 'APPEARANCE', 'Choose your theme', 'Set the visual environment for the application. Your choice is saved on this device.') +
+      detailHeading('settings', 'blue', 'APPEARANCE', 'Choose your interface', 'Set the language and visual environment for the application. These preferences are shared with the rest of Southstabr.') +
+      '<div class="settings-field"><span>INTERFACE LANGUAGE</span>' +
+      renderCustomSelect({ id: 'setting-interface-language', label: 'Interface language', value: settings.interfaceLanguage ?? 'pt-BR', attributes: 'data-setting-language', options: [
+        { value: 'pt-BR', label: 'Português (Brasil)' },
+        { value: 'en-CA', label: 'English (Canada)' },
+        { value: 'es-AR', label: 'Español (Argentina)' },
+      ] }) +
+      '<small>Changes the language across Southstabr interfaces.</small></div>' +
       '<fieldset class="theme-picker"><legend>INTERFACE THEME</legend>' +
         Object.entries(THEME_REGISTRY).map(([themeId, theme]) =>
           '<label class="theme-choice ' + (selectedTheme === themeId ? 'is-selected' : '') + '"><input type="radio" name="interface-theme" data-setting-theme value="' + escapeHtml(themeId) + '"' + (selectedTheme === themeId ? ' checked' : '') + '><span class="theme-choice__preview theme-choice__preview--' + escapeHtml(theme.preview) + '"><i></i><i></i><i></i></span><span class="theme-choice__copy"><strong>' + escapeHtml(theme.label) + '</strong><small>' + escapeHtml(theme.description) + '</small></span><span class="theme-choice__mark">' + icon('check-circle', 19) + '</span></label>',
