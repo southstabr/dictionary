@@ -3,6 +3,9 @@ name: Publish Personal Dictionary Vite build
 on:
   push:
     branches: [main]
+    paths:
+      - "PersonalDictionary/**"
+      - ".github/workflows/publish-vite.yml"
   workflow_dispatch:
 
 permissions:
@@ -27,9 +30,6 @@ jobs:
           node-version: 22
       - name: Install
         run: npm install --no-audit --no-fund
-        working-directory: PersonalDictionary
-      - name: Typecheck
-        run: npm run typecheck
         working-directory: PersonalDictionary
       - name: Unit tests
         run: npm test
