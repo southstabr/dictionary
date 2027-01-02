@@ -98,7 +98,7 @@ export class SettingsController {
       successMessage = target.checked ? 'Secondary text contrast increased.' : 'Secondary text contrast restored.';
     } else if (target.dataset.settingLanguage !== undefined) {
       const language = target.value;
-      if (!['pt-BR', 'en-CA', 'es-AR'].includes(language)) {
+      if (language !== 'pt-BR' && language !== 'en-CA' && language !== 'es-AR') {
         this.runtime.notify('Choose Portuguese, English, or Spanish.', 'error');
         return;
       }
