@@ -96,6 +96,24 @@ export class SettingsController {
     } else if (target.dataset.settingHighSecondaryContrast !== undefined) {
       nextSettings = { ...current, highSecondaryContrast: target.checked };
       successMessage = target.checked ? 'Secondary text contrast increased.' : 'Secondary text contrast restored.';
+    } else if (target.dataset.settingLanguage !== undefined) {
+      const language = target.value;
+      if (!['pt-BR', 'en-CA', 'es-AR'].includes(language)) {
+        this.runtime.notify('Choose Portuguese, English, or Spanish.', 'error');
+        return;
+      }
+      const sharedLanguageRuntime = window.SouthstarLanguage;
+      if (typeof sharedLanguageRuntime?.setLanguage !== 'function') {
+        this.runtime.notify('The shared language service is unavailable. Please try again.', 'error');
+        return;
+      }
+      const applied = await sharedLanguageRuntime.setLanguage(language);
+      if (applied !== true) {
+        this.runtime.notify('The shared language could not be saved. The previous language was preserved.', 'error');
+        return;
+      }
+      nextSettings = { ...current, interfaceLanguage: language };
+      successMessage = 'Interface language updated.';
     } else if (target.dataset.settingTheme !== undefined) {
       const theme = target.value;
       if (!isInterfaceTheme(theme)) {
