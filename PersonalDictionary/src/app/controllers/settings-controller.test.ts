@@ -117,4 +117,44 @@ describe('SettingsController interface preferences', () => {
     expect(runtime.state.settings.highContrast).toBe(true);
     expect(runtime.state.settings.highSecondaryContrast).toBe(true);
   });
+
+  it('routes dictionary theme changes through the shared theme authority before saving the local mirror', async () => {
+    const { runtime, saves } = preferenceRuntime();
+    const setTheme = vi.fn(async (_theme: 'light' | 'dark') => true);
+    vi.stubGlobal('window', { SouthstarLanguage: { setTheme } });
+    try {
+      await new SettingsController(runtime).handleChange({
+        target: { dataset: { settingTheme: '' }, value: 'light' },
+      } as unknown as Event);
+
+      expect(setTheme).toHaveBeenCalledOnce();
+      expect(setTheme).toHaveBeenCalledWith('light');
+      expect(runtime.state.settings.theme).toBe('light');
+      expect(saves).toHaveLength(1);
+      expect(saves[0]?.theme).toBe('light');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('does not save a dictionary theme when the shared authority rejects it', async () => {
+    const { runtime, saves } = preferenceRuntime();
+    const setTheme = vi.fn(async (_theme: 'light' | 'dark') => false);
+    vi.stubGlobal('window', { SouthstarLanguage: { setTheme } });
+    try {
+      await new SettingsController(runtime).handleChange({
+        target: { dataset: { settingTheme: '' }, value: 'light' },
+      } as unknown as Event);
+
+      expect(setTheme).toHaveBeenCalledWith('light');
+      expect(saves).toHaveLength(0);
+      expect(runtime.state.settings.theme).toBe(DEFAULT_APP_SETTINGS.theme);
+      expect(runtime.notify).toHaveBeenCalledWith(
+        'The shared theme could not be saved. The previous theme was preserved.',
+        'error',
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
