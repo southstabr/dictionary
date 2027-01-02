@@ -14,6 +14,7 @@ declare global {
       getLanguage: () => 'pt-BR' | 'es-AR' | 'en-CA';
       getTheme: () => 'light' | 'dark';
       setTheme: (theme: 'light' | 'dark') => Promise<boolean>;
+      setLanguage: (language: 'pt-BR' | 'en-CA' | 'es-AR') => Promise<boolean>;
       setProduct: (product: 'hub' | 'finance' | 'personal_dictionary') => void;
     };
   }
