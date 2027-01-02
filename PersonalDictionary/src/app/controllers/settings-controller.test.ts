@@ -118,6 +118,46 @@ describe('SettingsController interface preferences', () => {
     expect(runtime.state.settings.highSecondaryContrast).toBe(true);
   });
 
+  it('routes dictionary language changes through the shared language authority before saving the local mirror', async () => {
+    const { runtime, saves } = preferenceRuntime();
+    const setLanguage = vi.fn(async (_language: 'pt-BR' | 'en-CA' | 'es-AR') => true);
+    vi.stubGlobal('window', { SouthstarLanguage: { setLanguage } });
+    try {
+      await new SettingsController(runtime).handleChange({
+        target: { dataset: { settingLanguage: '' }, value: 'es-AR' },
+      } as unknown as Event);
+
+      expect(setLanguage).toHaveBeenCalledOnce();
+      expect(setLanguage).toHaveBeenCalledWith('es-AR');
+      expect(runtime.state.settings.interfaceLanguage).toBe('es-AR');
+      expect(saves).toHaveLength(1);
+      expect(saves[0]?.interfaceLanguage).toBe('es-AR');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('does not save a dictionary language when the shared authority rejects it', async () => {
+    const { runtime, saves } = preferenceRuntime();
+    const setLanguage = vi.fn(async (_language: 'pt-BR' | 'en-CA' | 'es-AR') => false);
+    vi.stubGlobal('window', { SouthstarLanguage: { setLanguage } });
+    try {
+      await new SettingsController(runtime).handleChange({
+        target: { dataset: { settingLanguage: '' }, value: 'es-AR' },
+      } as unknown as Event);
+
+      expect(setLanguage).toHaveBeenCalledWith('es-AR');
+      expect(saves).toHaveLength(0);
+      expect(runtime.state.settings.interfaceLanguage).toBe(DEFAULT_APP_SETTINGS.interfaceLanguage);
+      expect(runtime.notify).toHaveBeenCalledWith(
+        'The shared language could not be saved. The previous language was preserved.',
+        'error',
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('routes dictionary theme changes through the shared theme authority before saving the local mirror', async () => {
     const { runtime, saves } = preferenceRuntime();
     const setTheme = vi.fn(async (_theme: 'light' | 'dark') => true);
