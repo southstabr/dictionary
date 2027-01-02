@@ -8,9 +8,9 @@ const rootElement = document.getElementById('app');
 if (!rootElement) throw new Error('The Personal Dictionary application root could not be found.');
 const root: HTMLElement = rootElement;
 
-const releaseSharedPreloader = (): void => {
+const releaseSharedPreloader = async (): Promise<void> => {
   const release = Reflect.get(window, '__southstabrReleasePreloader');
-  if (typeof release === 'function') release();
+  if (typeof release === 'function') await release();
 };
 
 // Membership must be confirmed before local storage is loaded or initialised.
@@ -35,7 +35,7 @@ if (!membershipAllowed) {
   bootLayer?.classList.remove('is-visible', 'boot-is-exiting');
   bootLayer?.replaceChildren();
   bootLayer?.setAttribute('aria-hidden', 'true');
-  releaseSharedPreloader();
+  await releaseSharedPreloader();
 } else {
   const [{ DictionaryApp }, { createDictionaryStore }, { cleanLegacyStorage }, { runBootSequence }] = await Promise.all([
     import('../app/app'),
@@ -52,5 +52,5 @@ if (!membershipAllowed) {
 
   const app = new DictionaryApp(root, createDictionaryStore(membershipAllowed));
   await runBootSequence(app, root, bootLayer);
-  releaseSharedPreloader();
+  await releaseSharedPreloader();
 }
