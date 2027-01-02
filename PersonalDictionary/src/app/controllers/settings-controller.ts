@@ -102,6 +102,16 @@ export class SettingsController {
         this.runtime.notify('Choose either the dark or light theme.', 'error');
         return;
       }
+      const sharedThemeRuntime = window.SouthstarLanguage;
+      if (typeof sharedThemeRuntime?.setTheme !== 'function') {
+        this.runtime.notify('The shared theme service is unavailable. Please try again.', 'error');
+        return;
+      }
+      const applied = await sharedThemeRuntime.setTheme(theme);
+      if (applied !== true) {
+        this.runtime.notify('The shared theme could not be saved. The previous theme was preserved.', 'error');
+        return;
+      }
       nextSettings = { ...current, theme };
       successMessage = theme === 'dark' ? 'Dark theme applied.' : 'Light theme applied.';
     } else if (target.dataset.partOptionField !== undefined) {
