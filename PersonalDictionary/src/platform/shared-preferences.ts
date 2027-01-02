@@ -9,15 +9,9 @@ interface SharedPreferenceBridge {
   write: (patch: Partial<SharedInterfacePreferences>) => boolean;
   notify: () => boolean;
 }
-interface SharedHubClient {
-  request: (path: string, options?: RequestInit) => Promise<Record<string, unknown>>;
-  clearIdentitySnapshot?: () => void;
-  baseUrl?: string;
-}
 declare global {
   interface Window {
     SouthstarPreferences?: SharedPreferenceBridge;
-    SouthstarHubAPI?: SharedHubClient;
   }
 }
 export function readSharedPreferences(): SharedInterfacePreferences | null {
